@@ -1,9 +1,10 @@
 import type React from "react";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Camera, Check, LoaderCircle } from "lucide-react";
-import { CRICKET_ROLES, FUN_FACT_MAX, SPORTS, registrationSchema, type RegistrationInput, type SportKey } from "@/lib/registration";
+import { ArrowLeft, Camera, Check, LoaderCircle } from "lucide-react";
+import { CRICKET_ROLES, FUN_FACT_MAX, RATINGS, SPORTS, registrationSchema, type RegistrationInput, type SportKey } from "@/lib/registration";
 import { REGISTRATION_CLOSED, submitRegistration, uploadRegistrationPhoto } from "@/lib/submit-registration";
 import senseLogo from "@/assets/sense-logo.jpg";
+import athletiqLogo from "@/assets/athletiq-logo.png";
 
 type Form = Omit<RegistrationInput, SportKey | "cricketRole"> & Record<SportKey, string> & { cricketRole: string };
 type Errors = Partial<Record<keyof Form, string>>;
@@ -53,8 +54,10 @@ function AuctionCard({ form }: { form: Form }) {
         <p>Sense Carnival ’26</p>
         <SenseCrest />
       </header>
-      <div className={form.photo ? "pcard-body has-photo" : "pcard-body"} style={form.photo ? { backgroundImage: `url(${form.photo})` } : undefined}>
-        {!form.photo && <span className="pcard-nophoto"><Camera aria-hidden="true" />Your photo</span>}
+      <div className={form.photo ? "pcard-body has-photo" : "pcard-body"}>
+        {form.photo
+          ? <span className="pcard-photo" style={{ backgroundImage: `url(${form.photo})` }} aria-hidden="true" />
+          : <span className="pcard-nophoto"><Camera aria-hidden="true" />Your photo</span>}
         <div className="pcard-left">
           <p className={name ? "pcard-name" : "pcard-name is-empty"} style={{ "--len": Math.max((name || "Your name").length, 9) } as React.CSSProperties}>
             {name || "Your name"}
@@ -86,7 +89,7 @@ function Field({ id, label, hint, error, children }: { id: string; label: string
   return (
     <div className={error ? "field has-error" : "field"} id={`field-${id}`}>
       <label htmlFor={id}>
-        {label}
+        {label}<span className="req" aria-hidden="true">*</span>
         {hint && <small> · {hint}</small>}
       </label>
       {children}
@@ -101,7 +104,7 @@ function Choices({ name, label, options, value, error, onPick, tone, display }: 
 }) {
   return (
     <fieldset className={`choices${tone ? ` tone-${tone}` : ""}${error ? " has-error" : ""}`} id={`field-${name}`}>
-      <legend>{label}</legend>
+      <legend>{label}<span className="req" aria-hidden="true">*</span></legend>
       <div className="choices-row">
         {options.map((option) => (
           <label key={option} className="choice">
@@ -116,34 +119,23 @@ function Choices({ name, label, options, value, error, onPick, tone, display }: 
   );
 }
 
-/** One sport: five level tiles (with signal bars) plus an "I don't play" switch that records NA. */
-function Rating({ name, label, tone, value, error, onPick }: {
-  name: string; label: string; tone: string; value: string; error: string | undefined; onPick: (value: string) => void;
+/** One sport: a single row of 1–5 plus NA (doesn't play). */
+function Rating({ name, label, value, error, onPick }: {
+  name: string; label: string; value: string; error: string | undefined; onPick: (value: string) => void;
 }) {
-  const na = value === "NA";
   return (
-    <fieldset className={`rating tone-${tone}${na ? " is-na" : ""}${error ? " has-error" : ""}`} id={`field-${name}`} aria-label={`${label}, out of 5`}>
-      <div className="rating-head">
-        <p className="rating-name">{label}</p>
-        <label className="noplay">
-          <input type="checkbox" role="switch" checked={na} onChange={(e) => onPick(e.target.checked ? "NA" : "")} />
-          <b aria-hidden="true" />I don't play
-        </label>
-      </div>
-      <div className="levels">
-        {[1, 2, 3, 4, 5].map((level) => (
-          <label key={level} className="level">
-            <input type="radio" name={name} value={level} checked={value === String(level)} disabled={na} onChange={() => onPick(String(level))} />
-            <span>
-              {level}
-              <i aria-hidden="true">{[1, 2, 3, 4, 5].map((bar) => <u key={bar} className={bar <= level ? "f" : undefined} />)}</i>
-            </span>
+    <div className={error ? "rating has-error" : "rating"} id={`field-${name}`} role="radiogroup" aria-labelledby={`${name}-label`}>
+      <p className="rating-name" id={`${name}-label`}>{label}<span className="req" aria-hidden="true">*</span></p>
+      <div className="seg">
+        {RATINGS.map((option) => (
+          <label key={option} className={option === "NA" ? "seg-opt is-na" : "seg-opt"}>
+            <input type="radio" name={name} value={option} checked={value === option} onChange={() => onPick(option)} aria-label={option === "NA" ? "Don't play" : `${option} out of 5`} />
+            <span>{option}</span>
           </label>
         ))}
       </div>
-      {!na && <div className="scale-ends" aria-hidden="true"><span>Beginner</span><span>Pro</span></div>}
       {error && <p className="field-error" role="alert">{error}</p>}
-    </fieldset>
+    </div>
   );
 }
 
@@ -236,12 +228,6 @@ export function AuctionCardForm() {
   }
 
   const factLeft = FUN_FACT_MAX - form.funFact.length;
-  const done = {
-    about: form.fullName.trim().length > 1 && /\d{10}/.test(form.phone.replace(/\D/g, "")) && /.+@.+\..+/.test(form.email),
-    photo: Boolean(form.photo),
-    rate: SPORTS.every((sport) => form[sport.key]) && Boolean(form.cricketRole),
-    fact: form.funFact.trim().length >= 3,
-  };
 
   if (saved) {
     return (
@@ -287,15 +273,14 @@ export function AuctionCardForm() {
           </li>
         </ul>
 
-        <div className="who" role="note">
-          <Check aria-hidden="true" />
-          <p><b>This form is compulsory for everyone taking part, players and captains.</b>Please fill it in before the auction on 8 December.</p>
+        <div className="notice" role="note">
+          <p className="notice-title">This form is compulsory for everyone taking part, players and captains.</p>
+          <p className="notice-sub">Please fill it in before the auction on 8 December.</p>
+          <div className="notice-msg">
+            <p>Requesting everyone taking part in the carnival to fill up the form to be fully up and geared for the auction.</p>
+            <p className="notice-sign">Thank you and Best Regards, <b>Team Athletiq</b></p>
+          </div>
         </div>
-
-        <figure className="note">
-          <blockquote>Requesting everyone taking part in the carnival to fill up the form to be fully up and geared for the auction.</blockquote>
-          <figcaption>Thank you and Best Regards, <b>Team Athletiq</b> 😊</figcaption>
-        </figure>
       </section>
 
       <aside className="stage" aria-live="polite">
@@ -305,9 +290,15 @@ export function AuctionCardForm() {
         <p className="stage-hint">Your card builds as you fill the form. These are the details the room will see when your name is called.</p>
       </aside>
 
-        <form className="form" onSubmit={submit} noValidate>
-          <div className={done.about ? "group is-done" : "group"}>
-            <h2><span className="step" aria-hidden="true">1</span>About you</h2>
+      <div className="formwrap">
+        <form className="regcard" onSubmit={submit} noValidate aria-labelledby="form-title">
+          <div className="regcard-head">
+            <h2 id="form-title">Registration form</h2>
+            <p><span className="req" aria-hidden="true">*</span> Required</p>
+          </div>
+
+          <section className="regsec">
+            <h3>Your details</h3>
             <Field id="fullName" label="Full name" error={errors.fullName}>
               <input id="fullName" autoComplete="name" value={form.fullName} maxLength={80} placeholder="e.g. Priya Raman" onChange={(e) => update("fullName", e.target.value)} />
             </Field>
@@ -319,11 +310,11 @@ export function AuctionCardForm() {
                 <input id="email" type="email" autoComplete="email" value={form.email} placeholder="you@sensehq.com" onChange={(e) => update("email", e.target.value)} />
               </Field>
             </div>
-            <p className="private">Phone and email stay with the organisers. They never go on your card.</p>
-          </div>
+            <p className="help">Phone and email stay with the organisers. They never go on your card.</p>
+          </section>
 
-          <div className={done.photo ? "group is-done" : "group"}>
-            <h2><span className="step" aria-hidden="true">2</span>Your photo</h2>
+          <section className="regsec">
+            <h3>Your photo</h3>
             <Field id="photo" label="A presentable photograph" hint="shown on your auction card" error={errors.photo}>
               <label className={form.photo ? "upload has-photo" : "upload"} htmlFor="photo">
                 <input id="photo" type="file" accept="image/*" onChange={pickPhoto} />
@@ -336,31 +327,35 @@ export function AuctionCardForm() {
                 </span>
               </label>
             </Field>
-          </div>
+          </section>
 
-          <div className={done.rate ? "group is-done" : "group"}>
-            <h2><span className="step" aria-hidden="true">3</span>Rate yourself</h2>
-            <p className="group-note">Out of 5. Switch on “I don't play” for any sport you skip.</p>
+          <section className="regsec">
+            <h3>Rate yourself</h3>
+            <p className="regsec-note">1 = beginner, 5 = pro. Pick NA for any sport you don't play.</p>
             {SPORTS.map((sport) => (
-              <Rating key={sport.key} name={sport.key} label={sport.label} tone={sport.tone} value={form[sport.key]} error={errors[sport.key]} onPick={(v) => update(sport.key, v)} />
+              <Rating key={sport.key} name={sport.key} label={sport.label} value={form[sport.key]} error={errors[sport.key]} onPick={(v) => update(sport.key, v)} />
             ))}
             <Choices name="cricketRole" label="Your role in cricket" options={CRICKET_ROLES} value={form.cricketRole} error={errors.cricketRole} onPick={(v) => update("cricketRole", v)} display={(o) => (o === "NA" ? "NA · don't play" : o)} />
-          </div>
+          </section>
 
-          <div className={done.fact ? "group is-done" : "group"}>
-            <h2><span className="step" aria-hidden="true">4</span>The fun bit</h2>
+          <section className="regsec">
+            <h3>Fun fact</h3>
             <Field id="funFact" label="A fun fact about yourself" hint="shown on your auction card" error={errors.funFact}>
               <textarea id="funFact" rows={3} value={form.funFact} maxLength={FUN_FACT_MAX} placeholder="Something the room will remember" onChange={(e) => update("funFact", e.target.value)} />
               <span className={factLeft < 20 ? "count is-low" : "count"}>{factLeft} left</span>
             </Field>
-          </div>
+          </section>
 
-          {failure && <p className="failure" role="alert">{failure}</p>}
-          <button className="submit" type="submit" disabled={saving || photoBusy}>
-            {saving ? <><LoaderCircle className="spin" aria-hidden="true" /> Saving your card…</> : <>Submit my registration <ArrowRight aria-hidden="true" /></>}
-          </button>
-          <p className="submit-note">Takes a couple of seconds. Don't close the page.</p>
+          <div className="regcard-foot">
+            {failure && <p className="failure" role="alert">{failure}</p>}
+            <button className="submit" type="submit" disabled={saving || photoBusy}>
+              {saving ? <><LoaderCircle className="spin" aria-hidden="true" /> Saving your card…</> : "Submit registration"}
+            </button>
+            <p className="submit-note">Takes a couple of seconds. Don't close the page. Need to change something later? Submit again with the same phone number and your card is replaced.</p>
+          </div>
         </form>
+        <p className="powered">Organised by <img src={athletiqLogo} alt="Team Athletiq" width={96} height={16} /></p>
+      </div>
     </div>
   );
 }
