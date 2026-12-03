@@ -14,11 +14,11 @@
  * Uploading the photo ahead (the slowest part, ~3 s) and three round trips to Google
  * instead of six keep the submit wait to about two seconds.
  */
-import { claimDriveFile, sheetsApi, tabRange, uploadToDrive, withRetry, SheetsError } from "./google-sheets";
-import { LOG_LAST_COLUMN, LOG_TAB, PHOTO_FOLDER, PLAYER_COL, PLAYER_LAST_COLUMN, PLAYERS_TAB } from "./sheet-layout";
-import type { SubmissionData } from "./registration";
+import { claimDriveFile, downloadDriveFile, driveIdFromLink, sheetsApi, tabRange, trashDriveFile, uploadToDrive, withRetry, SheetsError } from "./google-sheets";
+import { CARD_FOLDER, LOG_LAST_COLUMN, LOG_TAB, PHOTO_FOLDER, PLAYER_COL, PLAYER_LAST_COLUMN, PLAYERS_TAB } from "./sheet-layout";
+import type { CardImagesData, SubmissionData } from "./registration";
 
-export type SaveResult = { reference: string; lot: string; action: "new" | "updated"; savedAt: string };
+export type SaveResult = { reference: string; lot: string; action: "new" | "updated"; savedAt: string; hasPhoto: boolean };
 
 type ValueRange = { values?: string[][] };
 type WriteResponse = { updatedRange?: string; updatedRows?: number; updatedData?: ValueRange };
@@ -87,30 +87,32 @@ async function writeRow(tab: string, cells: string, row: string[], what: string)
 const lotLabel = (n: number) => String(n).padStart(3, "0");
 
 function cardColumns(data: SubmissionData, photoLink: string) {
-  return [data.fullName, data.phone, data.email, data.badminton, data.tableTennis, data.pickleball, data.cricketRole, data.cricket, data.funFact, photoLink];
+  return [data.fullName, data.phone, data.email, data.gender, data.jerseySize, data.badminton, data.tableTennis, data.pickleball, data.cricketRole, data.cricket, data.funFact, photoLink];
 }
 
-async function savePlayer(rows: string[][], data: SubmissionData, photoLink: string, at: string, reference: string): Promise<{ lot: string; action: SaveResult["action"] }> {
+async function savePlayer(rows: string[][], data: SubmissionData, photoLink: string, at: string, reference: string): Promise<{ lot: string; action: SaveResult["action"]; photoLink: string }> {
   const index = rows.findIndex((r) => r[PLAYER_COL.phone] === data.phone);
   const existing = rows[index];
 
   if (index === -1 || !existing) {
     const highest = rows.reduce((max, r) => Math.max(max, Number(r[PLAYER_COL.lot]) || 0), 0);
     const lot = lotLabel(highest + 1);
-    await appendRow(PLAYERS_TAB, PLAYER_LAST_COLUMN, [lot, ...cardColumns(data, photoLink), at, at, "0", reference], "your row in Players");
-    return { lot, action: "new" };
+    await appendRow(PLAYERS_TAB, PLAYER_LAST_COLUMN, [lot, ...cardColumns(data, photoLink), "", "", at, at, "0", reference], "your row in Players");
+    return { lot, action: "new", photoLink };
   }
   const lot = existing[PLAYER_COL.lot] || lotLabel(index + 1);
+  // Submitted again without a photo: keep the one already on file.
+  photoLink ||= existing[PLAYER_COL.photo] ?? "";
   // A retry of a write that already landed: nothing more to do.
-  if (existing[PLAYER_COL.reference] === reference) return { lot, action: existing[PLAYER_COL.timesUpdated] === "0" ? "new" : "updated" };
+  if (existing[PLAYER_COL.reference] === reference) return { lot, action: existing[PLAYER_COL.timesUpdated] === "0" ? "new" : "updated", photoLink };
   const timesUpdated = String((Number(existing[PLAYER_COL.timesUpdated]) || 0) + 1);
-  const row = [lot, ...cardColumns(data, photoLink), existing[PLAYER_COL.registeredAt] || at, at, timesUpdated, reference];
+  const row = [lot, ...cardColumns(data, photoLink), existing[PLAYER_COL.card] ?? "", existing[PLAYER_COL.tv] ?? "", existing[PLAYER_COL.registeredAt] || at, at, timesUpdated, reference];
   const rowNumber = index + 2;
   await writeRow(PLAYERS_TAB, `A${rowNumber}:${PLAYER_LAST_COLUMN}${rowNumber}`, row, "your row in Players");
-  return { lot, action: "updated" };
+  return { lot, action: "updated", photoLink };
 }
 
-function photoBytes(dataUrl: string) {
+function dataUrlBytes(dataUrl: string) {
   const binary = atob(dataUrl.slice(dataUrl.indexOf(",") + 1));
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
@@ -119,7 +121,7 @@ function photoBytes(dataUrl: string) {
 
 /** Uploads a photo as soon as it is picked; the file is named for its player at submit time. */
 export async function uploadPhoto(photo: string): Promise<{ photoId: string }> {
-  const file = await withRetry(() => uploadToDrive(PHOTO_FOLDER, `Not submitted yet – ${crypto.randomUUID().slice(0, 8)}.jpg`, "image/jpeg", photoBytes(photo)));
+  const file = await withRetry(() => uploadToDrive(PHOTO_FOLDER, `Not submitted yet – ${crypto.randomUUID().slice(0, 8)}.jpg`, "image/jpeg", dataUrlBytes(photo)));
   return { photoId: file.id };
 }
 
@@ -128,7 +130,9 @@ export async function saveRegistration(data: SubmissionData): Promise<SaveResult
   const at = formatIst(now);
   const reference = newReference(now);
   const safeName = data.fullName.replace(/[\\/:*?"<>|]/g, "").trim();
-  const claim = withRetry(() => claimDriveFile(PHOTO_FOLDER, data.photoId, `${safeName} – ${data.phone} – ${reference}.jpg`));
+  const claim = data.photoId
+    ? withRetry(() => claimDriveFile(PHOTO_FOLDER, data.photoId, `${safeName} – ${data.phone} – ${reference}.jpg`))
+    : Promise.resolve({ link: "" });
   claim.catch(() => undefined);
 
   return serialize(async () => {
@@ -138,13 +142,15 @@ export async function saveRegistration(data: SubmissionData): Promise<SaveResult
       photoLink = photo.link;
       // Retries re-read the tab, so a write that landed but lost its reply is recognised by its reference.
       let first = true;
-      const { lot, action } = await withRetry(async () => {
+      const saved = await withRetry(async () => {
         const current = first ? rows : await readRows(PLAYERS_TAB, PLAYER_LAST_COLUMN);
         first = false;
         return savePlayer(current, data, photoLink, at, reference);
       });
+      const { lot, action } = saved;
+      photoLink = saved.photoLink;
       await withRetry(() => appendRow(LOG_TAB, LOG_LAST_COLUMN, [reference, at, action === "new" ? "Yes, new player" : "Yes, updated", lot, ...cardColumns(data, photoLink)], "the submission log"));
-      return { reference, lot, action, savedAt: at };
+      return { reference, lot, action, savedAt: at, hasPhoto: Boolean(photoLink) };
     } catch (error) {
       // Keep a record of the failed attempt for the organisers; never let this hide the real error.
       const reason = error instanceof Error ? error.message.slice(0, 200) : String(error);
@@ -152,4 +158,61 @@ export async function saveRegistration(data: SubmissionData): Promise<SaveResult
       throw error;
     }
   });
+}
+
+/** The player's row, only if `reference` is their latest submission. Anything else is refused. */
+async function latestRow(phone: string, reference: string) {
+  const rows = await withRetry(() => readRows(PLAYERS_TAB, PLAYER_LAST_COLUMN));
+  const index = rows.findIndex((r) => r[PLAYER_COL.phone] === phone);
+  const row = rows[index];
+  if (!row || row[PLAYER_COL.reference] !== reference) {
+    throw new SheetsError("This card is not the player's latest submission.", 409);
+  }
+  return { row, rowNumber: index + 2 };
+}
+
+/** The photo on file for a player, so a re-submission without a new photo still gets a full card. */
+export async function photoForCard(phone: string, reference: string): Promise<{ photo: string }> {
+  const { row } = await latestRow(phone, reference);
+  const id = driveIdFromLink(row[PLAYER_COL.photo]);
+  if (!id) return { photo: "" };
+  const { bytes } = await withRetry(() => downloadDriveFile(id));
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return { photo: `data:image/jpeg;base64,${btoa(binary)}` };
+}
+
+/**
+ * Saves the finished card PNG and TV slide JPEG to the "Auction cards" folder and links them
+ * in the player's row. The previous images (from an earlier submission) go to the Drive trash.
+ */
+export async function saveCardImages(data: CardImagesData): Promise<{ card: string; tv: string }> {
+  return serialize(async () => {
+    const { row, rowNumber } = await latestRow(data.phone, data.reference);
+    const lot = row[PLAYER_COL.lot] ?? "";
+    const safeName = (row[PLAYER_COL.name] ?? "").replace(/[\\/:*?"<>|]/g, "").trim();
+    const base = `Lot ${lot} – ${safeName}`;
+    const [card, tv] = await Promise.all([
+      withRetry(() => uploadToDrive(CARD_FOLDER, `${base}.png`, "image/png", dataUrlBytes(data.card))),
+      withRetry(() => uploadToDrive(CARD_FOLDER, `${base} (TV).jpg`, "image/jpeg", dataUrlBytes(data.tv))),
+    ]);
+    const old = [row[PLAYER_COL.card], row[PLAYER_COL.tv]].map(driveIdFromLink).filter((id): id is string => Boolean(id));
+    const cardColumn = String.fromCharCode(65 + PLAYER_COL.card);
+    const tvColumn = String.fromCharCode(65 + PLAYER_COL.tv);
+    await withRetry(() => writeRow(PLAYERS_TAB, `${cardColumn}${rowNumber}:${tvColumn}${rowNumber}`, [card.link, tv.link], "the card links"));
+    await Promise.all(old.map((id) => trashDriveFile(id).catch(() => undefined)));
+    return { card: card.link, tv: tv.link };
+  });
+}
+
+/** Players whose card images are missing, with what's needed to draw their card. For the catch-up page. */
+export async function playersWithoutCards() {
+  const rows = await withRetry(() => readRows(PLAYERS_TAB, PLAYER_LAST_COLUMN));
+  return rows
+    .filter((r) => r[PLAYER_COL.phone] && r[PLAYER_COL.reference] && (!r[PLAYER_COL.card] || !r[PLAYER_COL.tv]))
+    .map((r) => ({
+      lot: r[0] ?? "", fullName: r[1] ?? "", phone: r[2] ?? "", email: r[3] ?? "", gender: r[4] ?? "", jerseySize: r[5] ?? "",
+      badminton: r[6] ?? "", tableTennis: r[7] ?? "", pickleball: r[8] ?? "", cricketRole: r[9] ?? "", cricket: r[10] ?? "",
+      funFact: r[11] ?? "", reference: r[PLAYER_COL.reference] ?? "",
+    }));
 }

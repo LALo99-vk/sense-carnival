@@ -19,11 +19,11 @@ const STRIPE = { red: 0.957, green: 0.957, blue: 0.976 };
 const ORANGE = { red: 240 / 255, green: 90 / 255, blue: 40 / 255 };
 const PURPLE = { red: 117 / 255, green: 95 / 255, blue: 240 / 255 };
 
-const CARD_WIDTHS = [190, 120, 230, 110, 110, 110, 120, 100, 320, 220];
+const CARD_WIDTHS = [190, 120, 230, 90, 90, 110, 110, 110, 120, 100, 320, 220];
 const TRACKING_WIDTHS = [160, 160, 110, 140];
 
 const tabs = [
-  { title: PLAYERS_TAB, headers: PLAYER_HEADERS, widths: [70, ...CARD_WIDTHS, ...TRACKING_WIDTHS], color: ORANGE },
+  { title: PLAYERS_TAB, headers: PLAYER_HEADERS, widths: [70, ...CARD_WIDTHS, 220, 220, ...TRACKING_WIDTHS], color: ORANGE },
   { title: LOG_TAB, headers: LOG_HEADERS, widths: [140, 160, 130, 70, ...CARD_WIDTHS], color: PURPLE },
 ];
 

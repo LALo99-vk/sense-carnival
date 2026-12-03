@@ -1,4 +1,12 @@
 @import "tailwindcss" source(none);
+/* Card fonts are self-hosted so the saved card image embeds them exactly. */
+@import "@fontsource/barlow-condensed/500.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/barlow-condensed/800.css";
+@import "@fontsource/barlow-condensed/700-italic.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
 @source "../src";
 
 /*
@@ -36,6 +44,8 @@
   --sense-hover: #4b33b0;
   --error: #b42318;
   --display: "Geist", system-ui, sans-serif;
+  --card-display: "Barlow Condensed", "Geist", sans-serif;
+  --card-text: "Barlow", "Geist", sans-serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -85,18 +95,24 @@ html { scrollbar-color: #b9bacb transparent; }
 .date-auction { background: var(--navy); color: #fff; }
 .date-carnival { background: var(--yellow); color: var(--ink); }
 .date-day { font-family: var(--display); font-weight: 600; font-size: clamp(3rem, 13vw, 4rem); line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.date-month { margin-top: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.8; }
+.date-month { margin-top: 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.8; }
+.date-weekday { margin-top: 2px; font-size: 15px; font-weight: 500; opacity: 0.9; }
 .date b { margin-top: auto; padding-top: 18px; font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: -0.01em; line-height: 1.1; }
 .date-where { margin-top: 4px; font-size: 13px; line-height: 1.35; }
 .date-auction .date-where { color: #c5c6e4; }
 
-.notice { margin-top: 10px; padding: 18px 20px; background: #fff; border: 1px solid var(--line); border-radius: 18px; }
-.notice-title { font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--ink); }
-.notice-sub { margin-top: 2px; font-size: 14px; color: var(--mute); }
-.notice-msg { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule); }
+/* Notice: the compulsory line up top on a soft purple band, the organisers' note below it */
+.notice { margin-top: 10px; background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.notice-head { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; background: #f1eefd; border-bottom: 1px solid #e0daf9; }
+.notice-icon { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--sense); color: #fff; display: grid; place-items: center; }
+.notice-icon svg { width: 20px; height: 20px; }
+.notice-tag { font-size: 11.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sense); }
+.notice-title { margin-top: 2px; font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+.notice-sub { margin-top: 4px; font-size: 14px; color: var(--mute); }
+.notice-msg { padding: 16px 20px 18px; }
 .notice-msg p { font-size: 15px; line-height: 1.55; color: var(--ink); max-width: 62ch; }
-.notice-msg .notice-sign { margin-top: 8px; font-size: 13.5px; color: var(--mute); }
-.notice-sign b { color: var(--ink); font-weight: 600; }
+.notice-msg .notice-sign { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 13.5px; color: var(--mute); }
+.notice-sign img { height: 16px; width: auto; }
 
 /* ── Stage: the card hanging on its strap ───────────────── */
 .stage {
@@ -116,98 +132,166 @@ html { scrollbar-color: #b9bacb transparent; }
 }
 .stage-hint { margin-top: 20px; max-width: 34ch; text-align: center; font-size: 14px; color: #b9bad9; }
 
-/* ── The auction card: a collectible player card ───────── */
+/* ── The auction card: a collectible trading card ────────
+ * Photo on top, a swoosh, a dark name band, then the purple stats panel.
+ * The outer frame is holographic foil (gold → violet → cyan) with a slow sheen,
+ * like a premium basketball or trading card. */
+@property --foil { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .pcard {
-  width: min(340px, calc(100vw - 48px));
-  padding: 9px;
-  border-radius: 24px;
-  position: relative; z-index: 1; overflow: hidden;
-  background: linear-gradient(160deg, #34366e 0%, #23255a 45%, #1a1b47 100%);
-  border: 1px solid rgba(255, 255, 255, 0.26);
+  --w: min(340px, calc(100vw - 48px));
+  width: var(--w);
+  position: relative; z-index: 1;
+  padding: 9px; border-radius: 26px;
+  background:
+    conic-gradient(from var(--foil) at 50% 50%,
+      #f7e4a1, #c99a3e, #fff3cf, #b48cff, #7ad7ff, #fff3cf, #d6a94c, #f7e4a1);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
-    0 36px 70px -28px rgba(2, 2, 16, 0.85);
+    0 0 0 1px rgba(255, 255, 255, 0.35) inset,
+    0 0 24px -4px rgba(180, 140, 255, 0.45),
+    0 40px 70px -28px rgba(2, 2, 16, 0.9);
+  animation: foil 9s linear infinite;
 }
+/* hairline gold bevel just inside the foil */
+.pcard::before {
+  content: ""; position: absolute; inset: 7px; border-radius: 21px; pointer-events: none; z-index: 2;
+  box-shadow: 0 0 0 1px rgba(120, 84, 20, 0.55), inset 0 0 0 1px rgba(255, 244, 210, 0.55);
+}
+/* holo sheen sweeping across the whole card */
 .pcard::after {
   content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0.09) 44%, rgba(255, 255, 255, 0) 56%);
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.16) 45%, rgba(190, 230, 255, 0.1) 50%, rgba(255, 255, 255, 0) 62%);
+  background-size: 250% 100%; animation: sheen 6s var(--ease) infinite;
+  mix-blend-mode: screen;
 }
-.pcard-plate {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 12px 12px 18px; margin-bottom: 8px; border-radius: 14px;
-  background: linear-gradient(180deg, #30326a, #1b1c48);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 6px rgba(2, 2, 16, 0.35);
-}
-.pcard-plate p { color: #fff; font-family: var(--display); font-weight: 700; font-size: 21px; letter-spacing: -0.025em; }
-.pcard-crest { width: 34px; height: 34px; flex: none; filter: drop-shadow(0 1px 3px rgba(2, 2, 16, 0.4)); }
-.pcard-body {
-  image-rendering: auto;
-  position: relative; aspect-ratio: 4 / 4.9; border-radius: 14px; overflow: hidden;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 2px 10px rgba(2, 2, 16, 0.45);
-  background: #15163d 72% 30% / cover no-repeat;
-  display: grid; grid-template-columns: minmax(0, 1fr) 40px;
-}
-.pcard-body::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(14, 15, 45, 0.88) 0%, rgba(14, 15, 45, 0.6) 26%, rgba(14, 15, 45, 0) 50%),
-    linear-gradient(0deg, rgba(117, 95, 240, 0.55) 0%, rgba(117, 95, 240, 0) 14%);
-}
-/* The photo sits in a smaller box top-right and fades into the card on its left and bottom edges */
-.pcard-photo {
-  position: absolute; top: 0; right: 40px; width: 66%; height: 72%;
-  background: center 22% / cover no-repeat;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 42%), linear-gradient(to top, transparent 0%, #000 38%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent 0%, #000 42%), linear-gradient(to top, transparent 0%, #000 38%);
-  mask-composite: intersect;
-}
-.pcard-nophoto { position: absolute; right: 64px; top: 38%; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #8789b8; font-size: 12px; font-weight: 500; }
-.pcard-nophoto svg { width: 30px; height: 30px; }
-.pcard-left { container-type: inline-size; position: relative; z-index: 1; padding: 18px 0 20px 18px; display: flex; flex-direction: column; min-width: 0; color: #fff; text-shadow: 0 1px 2px rgba(6, 6, 24, 0.55), 0 0 12px rgba(6, 6, 24, 0.35); }
-/* one line always: the name shrinks to fit the card instead of wrapping */
-.pcard-name {
-  font-family: var(--display); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em;
-  font-size: clamp(15px, calc((100cqi - 18px) / (var(--len) * 0.56)), 30px);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 14px;
-}
-.pcard-role { margin-top: 8px; display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: #fff; }
-.pcard-role i { width: 11px; height: 11px; border-radius: 2px; background: var(--green); flex: none; }
-.pcard-stats { margin: auto 0 0; padding-top: 14px; display: grid; gap: 10px; }
-.pcard-stats dt { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; letter-spacing: 0; color: rgba(255, 255, 255, 0.82); }
-.pcard-stats dt i { width: 8px; height: 8px; border-radius: 1px; background: var(--tone); }
-.pcard-stats dd { margin: 3px 0 0; font-family: var(--display); font-weight: 700; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; }
-.pcard-stats dd.is-na { font-size: 20px; color: #dcdcf2; }
-.pcard-fact { margin-top: 14px; max-width: 26ch; }
-.pcard-fact span { font-size: 13px; font-weight: 600; letter-spacing: 0; color: rgba(255, 255, 255, 0.82); }
-.pcard-fact p { margin-top: 3px; font-size: 14px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.pcard .is-empty { color: rgba(255, 255, 255, 0.42) !important; }
-.pcard-strip {
-  position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  padding: 16px 0 18px; background: linear-gradient(180deg, #1d1e4c, #131438); border-left: 1px solid rgba(255, 255, 255, 0.12);
-}
-.pcard-vert { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: rgba(255, 255, 255, 0.85); white-space: nowrap; }
-.pcard-by { font-family: var(--display); font-weight: 600; letter-spacing: 0.04em; text-transform: none; font-size: 12px; }
+@keyframes foil { to { --foil: 360deg; } }
+@keyframes sheen { 0% { background-position: 120% 0; } 60%, 100% { background-position: -120% 0; } }
 
-/* ── Registration form: one white card, VANSA format ────── */
+.pcard-inner { position: relative; border-radius: 20px; overflow: hidden; background: #121335; font-family: var(--card-text); }
+
+/* Photo */
+.pcard-top { position: relative; aspect-ratio: 4 / 3.5; background: radial-gradient(120% 90% at 60% 30%, #34368a 0%, #1a1b4c 55%, #121335 100%); }
+.pcard-photo { position: absolute; inset: 0; background: center 22% / cover no-repeat; }
+.pcard-top::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(10, 10, 34, 0.55) 0%, rgba(10, 10, 34, 0) 26%);
+}
+/* Heading runs down the left edge; the crest sits top-right so the heading has the full height */
+.pcard-brand { position: absolute; z-index: 1; top: 14px; bottom: 34px; left: 12px; overflow: hidden; }
+.pcard-crest { position: absolute; z-index: 1; top: 12px; right: 12px; }
+.pcard-crest { width: 30px; height: 30px; flex: none; filter: drop-shadow(0 1px 3px rgba(2, 2, 16, 0.5)); }
+.pcard-vert {
+  writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;
+  font-family: var(--card-display); font-weight: 700; font-size: 13.5px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: #fff; text-shadow: 0 1px 3px rgba(2, 2, 16, 0.6);
+}
+.pcard-best {
+  position: absolute; z-index: 2; right: 12px; bottom: 34px; max-width: calc(100% - 60px);
+  padding: 4px 10px 3px; border-radius: 99px;
+  background: linear-gradient(100deg, #b8862f, #f7e4a1 40%, #d6a94c 70%, #fff3cf);
+  box-shadow: 0 2px 8px rgba(2, 2, 16, 0.45), inset 0 0 0 1px rgba(120, 84, 20, 0.45);
+  color: #2a1a05; font-family: var(--card-display); font-weight: 700; font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pcard-swoosh { position: absolute; z-index: 1; left: 0; right: 0; bottom: -1px; width: 100%; height: 30px; display: block; }
+
+/* Empty photo slot while filling in: a dashed frame where the photo will sit */
+.pcard-nophoto {
+  position: absolute; top: 54px; right: 14px; bottom: 36px; left: 44px;
+  border: 1.5px dashed rgba(184, 186, 232, 0.55); border-radius: 12px; background: rgba(117, 95, 240, 0.1);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px;
+  text-align: center; color: #b4b6e0;
+}
+.pcard-nophoto svg { width: 30px; height: 30px; margin-bottom: 4px; }
+.pcard-nophoto b { font-size: 13px; font-weight: 600; color: #d6d7f3; }
+.pcard-nophoto small { font-size: 11.5px; color: #9496c6; }
+/* Saved without a photo: the player's initials fill the slot */
+.pcard-monogram {
+  position: absolute; inset: 0 0 24px 40px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+}
+.pcard-monogram b { font-family: var(--card-display); font-weight: 800; font-size: 130px; line-height: 1; letter-spacing: -0.04em; color: rgba(255, 255, 255, 0.2); }
+.pcard-monogram b svg { width: 84px; height: 84px; }
+.pcard-monogram small { font-size: 11.5px; font-weight: 500; color: #b4b6e0; }
+
+/* Name band: lot number | name and role, on a fine dot texture */
+.pcard-band {
+  display: block;
+  padding: 14px 16px 16px; color: #fff;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.2px) 0 0 / 6px 6px,
+    linear-gradient(180deg, #1c1d22, #141518);
+}
+.pcard-id { container-type: inline-size; min-width: 0; }
+/* one line always: the name shrinks to fit instead of wrapping */
+.pcard-name {
+  font-family: var(--card-display); font-style: italic; font-weight: 700; line-height: 1.05; letter-spacing: 0.02em; text-transform: uppercase;
+  font-size: clamp(16px, calc(100cqi / (var(--len) * 0.5)), 30px); padding-right: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pcard-role { margin-top: 4px; font-family: var(--card-display); font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcard-role span { margin: 0 5px; opacity: 0.6; }
+
+/* Stats panel */
+/* deep royal amethyst, lit from the top, with gold hairlines to match the foil */
+.pcard-panel {
+  color: #fff; padding: 10px 14px 14px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(168, 120, 255, 0.35), rgba(168, 120, 255, 0) 60%),
+    linear-gradient(180deg, #3d1f86 0%, #2a1463 55%, #1d0d47 100%);
+  box-shadow: inset 0 1px 0 rgba(247, 228, 161, 0.35);
+}
+.pcard-stats { margin: 0; display: grid; grid-template-columns: 1fr 1fr; }
+.pcard-stats > div { display: flex; flex-direction: column; align-items: center; padding: 5px 4px; text-align: center; }
+.pcard-stats > div:nth-child(odd) { border-right: 1px solid rgba(247, 228, 161, 0.35); }
+.pcard-stats dd { margin: 0; font-family: var(--card-display); font-weight: 800; font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+.pcard-stats dd.is-na { color: rgba(255, 255, 255, 0.75); }
+.pcard-stats dt { margin-top: 2px; font-family: var(--card-display); font-size: 11.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #e9d9a6; }
+.pcard-fact { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(247, 228, 161, 0.35); text-align: center; }
+.pcard-fact span { font-family: var(--card-display); font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #e9d9a6; }
+.pcard-fact p { margin-top: 2px; font-size: 13px; font-weight: 500; line-height: 1.35; min-height: 4.05em; text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.pcard .is-empty { color: rgba(255, 255, 255, 0.45) !important; }
+
+/* ── Registration form: numbered sections, progress on top ── */
 .formwrap { padding: 28px 12px 48px; }
 .regcard {
-  background: #fff; border: 1px solid #e2e3ec; border-top: 4px solid var(--sense); border-radius: 4px;
-  padding: 22px 18px 26px;
+  background: #fff; border: 1px solid #e2e3ec; border-top: 4px solid var(--sense); border-radius: 6px;
+  padding: 22px 16px 26px;
 }
-.regcard-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
 .regcard-head h2 { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.1; letter-spacing: -0.025em; color: var(--navy); }
-.regcard-head p { font-size: 13px; color: var(--mute); }
+.regcard-head p { margin-top: 6px; font-size: 14px; color: var(--mute); }
 .req { margin-left: 2px; color: var(--orange-deep); font-weight: 600; }
-.regsec { margin-top: 34px; }
-.regsec h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--navy); }
-.regsec-note { margin-top: 4px; font-size: 13px; color: var(--mute); }
-.help { margin-top: 10px; font-size: 12.5px; color: var(--mute); }
+
+/* Progress: sticks to the top while scrolling so nobody misses a field */
+.progress {
+  position: sticky; top: 0; z-index: 5; margin: 18px -16px 0; padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule);
+}
+.progress-text { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13.5px; }
+.progress-text b { font-weight: 600; color: var(--navy); }
+.progress-text span { color: var(--mute); font-variant-numeric: tabular-nums; }
+.progress-bar { margin-top: 8px; height: 6px; border-radius: 99px; background: var(--wash); overflow: hidden; }
+.progress-bar i { display: block; height: 100%; border-radius: inherit; background: var(--sense); transition: width 0.35s var(--ease); }
+.progress.is-complete .progress-bar i { background: var(--green); }
+.progress.is-complete .progress-text b { color: #217a0b; }
+
+/* Sections */
+.regsec { margin-top: 18px; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.regsec-head {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px;
+  padding: 14px 16px; background: #f7f7fb; border-bottom: 1px solid var(--rule);
+}
+.regsec-num {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--navy); color: #fff; font-family: var(--card-display); font-weight: 700; font-size: 16px;
+  transition: background-color 0.2s;
+}
+.regsec-title h3 { margin: 3px 0 0; font-size: 16.5px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); }
+.regsec-title p { margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--mute); }
+.regsec.is-done .regsec-body { padding: 4px 16px 20px; }
+.help { margin-top: 12px; font-size: 12.5px; line-height: 1.5; color: var(--mute); }
 
 .field { margin-top: 16px; }
-.regsec h3 + .field { margin-top: 14px; }
 .field > label:not(.upload) { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; }
 .field small, .choices legend small { color: var(--mute); font-weight: 400; font-size: 13px; }
 .field input:not([type="file"]), .field textarea {
@@ -276,7 +360,7 @@ html { scrollbar-color: #b9bacb transparent; }
 .choices.has-error .choice span { border-color: #e7a59c; }
 .scale-ends { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; color: var(--mute); }
 
-.regcard-foot { margin-top: 36px; }
+.regcard-foot { margin-top: 28px; }
 .failure { margin-bottom: 18px; padding: 12px 14px; border-radius: 4px; border: 1px solid #f1b7ae; background: #fdf1ef; color: #8a1c0c; font-size: 14px; }
 .submit {
   width: 100%; height: 48px; border: 0; border-radius: 3px; background: var(--sense); color: #fff;
@@ -310,14 +394,17 @@ html { scrollbar-color: #b9bacb transparent; }
   .intro { padding-left: 40px; padding-right: 40px; }
   .date { min-height: 210px; padding: 20px; }
   .formwrap { padding: 40px 40px 56px; }
-  .regcard { padding: 28px 32px 32px; }
+  .regcard { padding: 28px 28px 32px; }
+  .progress { margin: 20px -28px 0; padding: 12px 28px; }
+  .regsec-head { padding: 16px 20px; }
+  .regsec-body { padding: 4px 20px 22px; }
   .regcard-head h2 { font-size: 32px; }
   .pair { grid-template-columns: 1fr 1fr; gap: 20px; }
   .submit { width: auto; }
   .rating { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: center; column-gap: 16px; }
   .rating-name { margin: 0; }
   .rating .field-error { grid-column: 2; }
-  .pcard { width: 380px; }
+  .pcard { --w: 360px; }
 }
 
 /* ── Desktop: card pinned on the right ──────────────────── */
@@ -334,11 +421,11 @@ html { scrollbar-color: #b9bacb transparent; }
   }
   .stage-hint { margin-top: auto; }
   .swing { margin-top: auto; }
-  .pcard { width: 440px; }
+  .pcard { --w: min(390px, calc((100vh - 120px) * 0.6)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .swing { animation: none; }
+  .swing, .pcard, .pcard::after { animation: none; }
 }
 
 /* Phones and tablets: the card stays hidden while filling in; it gets its own screen once saved */
@@ -383,3 +470,31 @@ html { scrollbar-color: #b9bacb transparent; }
   .donebox { width: 380px; padding: 26px; }
   .donebox h1 { font-size: 24px; }
 }
+
+/* ── Off-screen export: the card PNG and the 4K TV slide ── */
+.export-root { position: fixed; left: -20000px; top: 0; pointer-events: none; }
+.export-root .pcard { --w: 400px; animation: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset; }
+.export-root .pcard::after { display: none; }
+.export-card { background: transparent; }
+.export-tv {
+  position: relative; overflow: hidden; display: grid; place-items: center; color: #fff;
+  background:
+    radial-gradient(48% 70% at 50% 52%, rgba(117, 95, 240, 0.42), rgba(117, 95, 240, 0) 70%),
+    linear-gradient(180deg, #181a4a, #13143b 60%, #0d0e2c);
+}
+.export-tv-card { flex: none; transform-origin: center; }
+.export-tv .pcard { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 0 40px -6px rgba(180, 140, 255, 0.55), 0 50px 90px -30px rgba(2, 2, 16, 0.95); }
+.export-tv-head { position: absolute; top: 64px; left: 80px; }
+.export-tv-head p { font-family: var(--card-display); font-weight: 700; font-size: 34px; letter-spacing: 0.16em; text-transform: uppercase; color: #f7e4a1; }
+.export-tv-head span { display: block; margin-top: 6px; font-family: var(--card-text); font-weight: 500; font-size: 24px; color: #c5c6e4; }
+.export-tv-logo { position: absolute; right: 80px; bottom: 64px; height: 34px; width: auto; filter: brightness(0) invert(1); opacity: 0.85; }
+
+/* ── Organisers' card catch-up page ─────────────────────── */
+.catchup { max-width: 720px; margin: 0 auto; padding: 40px 20px; }
+.catchup h1 { font-size: 26px; font-weight: 700; color: var(--navy); }
+.catchup > p { margin-top: 6px; color: var(--mute); }
+.catchup-actions { margin: 20px 0; display: flex; gap: 10px; }
+.catchup button { height: 40px; padding: 0 18px; border: 0; border-radius: 4px; background: var(--sense); color: #fff; font: 600 14px "Geist", sans-serif; cursor: pointer; }
+.catchup button:disabled { opacity: 0.6; cursor: progress; }
+.catchup ol { padding-left: 20px; line-height: 1.9; font-variant-numeric: tabular-nums; }
+.catchup-error { color: var(--error); }

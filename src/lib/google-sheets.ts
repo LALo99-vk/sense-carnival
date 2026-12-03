@@ -146,7 +146,7 @@ export async function uploadToDrive(folder: string, fileName: string, mimeType: 
   });
   const file = (await response.json()) as { id?: string; webViewLink?: string; size?: string };
   if (!file.id || !file.webViewLink || Number(file.size) !== bytes.length) {
-    throw new SheetsError(`Could not confirm the photo upload (Drive reported ${file.size ?? "no"} bytes of ${bytes.length}).`);
+    throw new SheetsError(`Could not confirm the upload of ${fileName} (Drive reported ${file.size ?? "no"} bytes of ${bytes.length}).`);
   }
   return { id: file.id, link: file.webViewLink };
 }
@@ -167,6 +167,26 @@ export async function claimDriveFile(folder: string, fileId: string, fileName: s
     throw new SheetsError("Could not confirm the photo: it is not in the photo folder.", 400);
   }
   return { id: file.id, link: file.webViewLink };
+}
+
+/** Drive file id from a webViewLink (https://drive.google.com/file/d/<id>/view…). */
+export function driveIdFromLink(link: string | undefined) {
+  return link?.match(/\/d\/([A-Za-z0-9_-]{10,100})/)?.[1];
+}
+
+/** Downloads a file from the Shared Drive. */
+export async function downloadDriveFile(fileId: string): Promise<{ bytes: Uint8Array; mimeType: string }> {
+  const { response } = await authed(`${DRIVE_API}/files/${encodeURIComponent(fileId)}?alt=media&supportsAllDrives=true`);
+  return { bytes: new Uint8Array(await response.arrayBuffer()), mimeType: response.headers.get("content-type") ?? "image/jpeg" };
+}
+
+/** Moves a file to the Shared Drive's trash (recoverable for 30 days), e.g. a card that was replaced. */
+export async function trashDriveFile(fileId: string): Promise<void> {
+  await authed(`${DRIVE_API}/files/${encodeURIComponent(fileId)}?supportsAllDrives=true`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ trashed: true }),
+  });
 }
 
 /** A1 range for a tab, quoted so names with spaces and brackets work. */

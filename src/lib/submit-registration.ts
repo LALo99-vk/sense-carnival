@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import { isRegistrationClosed, photoUploadSchema, submissionSchema } from "./registration";
-import { saveRegistration, uploadPhoto } from "./registration-store";
+import { z } from "zod";
+import { cardImagesSchema, cardPhotoSchema, isRegistrationClosed, photoUploadSchema, submissionSchema } from "./registration";
+import { photoForCard, playersWithoutCards, saveCardImages, saveRegistration, uploadPhoto } from "./registration-store";
+
+declare const process: { env: Record<string, string | undefined> };
 
 export const REGISTRATION_CLOSED = "REGISTRATION_CLOSED";
 export const NOT_SAVED = "NOT_SAVED";
@@ -33,4 +36,30 @@ export const submitRegistration = createServerFn({ method: "POST" })
       console.error("[registration] NOT SAVED", JSON.stringify(data), error);
       throw new Error(NOT_SAVED);
     }
+  });
+
+/** Saves the finished card and TV slide to Drive. Only accepted for the player's latest submission. */
+export const saveRegistrationCards = createServerFn({ method: "POST" })
+  .validator((input: unknown) => cardImagesSchema.parse(input))
+  .handler(async ({ data }) => {
+    try {
+      return await saveCardImages(data);
+    } catch (error) {
+      console.error("[registration] CARD NOT SAVED", data.phone, data.reference, error);
+      throw new Error("CARD_NOT_SAVED");
+    }
+  });
+
+/** The photo already on file, for a re-submission that didn't include a new one. */
+export const fetchCardPhoto = createServerFn({ method: "POST" })
+  .validator((input: unknown) => cardPhotoSchema.parse(input))
+  .handler(async ({ data }) => photoForCard(data.phone, data.reference));
+
+/** Organisers' catch-up page: players whose card images are missing. Needs CARDS_ADMIN_KEY. */
+export const listPlayersWithoutCards = createServerFn({ method: "POST" })
+  .validator((input: unknown) => z.object({ key: z.string().min(1).max(200) }).parse(input))
+  .handler(async ({ data }) => {
+    const expected = process.env["CARDS_ADMIN_KEY"]?.trim();
+    if (!expected || data.key !== expected) throw new Error("NOT_ALLOWED");
+    return playersWithoutCards();
   });
