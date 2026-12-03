@@ -1,0 +1,9 @@
+- Sense Carnival auction-card registration (Sense HQ office carnival, auction 8 Dec 2026, carnival 18 Dec 2026, organised by Team Athletiq).
+- Keep registration validation and event constants in the shared browser-safe module `src/lib/registration.ts` so the UI and the server use the same rules.
+- Registrations are saved by the `submitRegistration` server function (`src/lib/registration-store.ts`): the photo goes to the Shared Drive (`GOOGLE_DRIVE_ID`, folder "Player photos"), then the row goes to the sheet. The form may only show success after Drive and the sheet confirm every write; never add optimistic success or fire-and-forget saving.
+- Sheet tabs and column order are defined in `src/lib/sheet-layout.ts`; `scripts/setup-sheet.ts` creates them. Changing the columns means updating both, and the live sheet.
+- Secrets (`GOOGLE_SHEETS_ID`, `GOOGLE_DRIVE_ID`, `GOOGLE_SA_EMAIL`, `GOOGLE_SA_PRIVATE_KEY`) live in `.env`, which must never be committed.
+- Registration opens and closes by hand with `REGISTRATION_OPEN` in `src/lib/registration.ts`.
+- Mobile first: most players open the link on their phones. Base CSS is the phone layout; 640px and 1024px add room.
+- Captains register too: the organiser corrected the announcement on 3 Dec ("captains also need to fill"). Never show "captains need not fill".
+- Never call the auction card a "pass" or "badge": it is a registration form that builds the player's auction card.
