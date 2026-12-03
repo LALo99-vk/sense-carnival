@@ -168,22 +168,26 @@ html { scrollbar-color: #b9bacb transparent; }
 
 .pcard-inner { position: relative; border-radius: 20px; overflow: hidden; background: #121335; font-family: var(--card-text); }
 
+/* Header strip: crest, title, powered by Athletiq */
+.pcard-head {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
+  background: linear-gradient(180deg, #1c1d22, #141518);
+  border-bottom: 1px solid rgba(247, 228, 161, 0.35);
+}
+.pcard-head .pcard-crest { width: 22px; height: 22px; flex: none; }
+.pcard-title {
+  flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: var(--card-display); font-weight: 700; font-size: 13.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #f7e4a1;
+}
+.pcard-powered {
+  display: flex; align-items: center; gap: 5px; flex: none; white-space: nowrap;
+  font-family: var(--card-text); font-size: 9.5px; font-weight: 500; color: rgba(255, 255, 255, 0.7);
+}
+.pcard-powered img { height: 9px; width: auto; filter: brightness(0) invert(1); opacity: 0.9; }
+
 /* Photo */
 .pcard-top { position: relative; aspect-ratio: 4 / 3.5; background: radial-gradient(120% 90% at 60% 30%, #34368a 0%, #1a1b4c 55%, #121335 100%); }
 .pcard-photo { position: absolute; inset: 0; background: center 22% / cover no-repeat; }
-.pcard-top::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgba(10, 10, 34, 0.55) 0%, rgba(10, 10, 34, 0) 26%);
-}
-/* Heading runs down the left edge; the crest sits top-right so the heading has the full height */
-.pcard-brand { position: absolute; z-index: 1; top: 14px; bottom: 34px; left: 12px; overflow: hidden; }
-.pcard-crest { position: absolute; z-index: 1; top: 12px; right: 12px; }
-.pcard-crest { width: 30px; height: 30px; flex: none; filter: drop-shadow(0 1px 3px rgba(2, 2, 16, 0.5)); }
-.pcard-vert {
-  writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap;
-  font-family: var(--card-display); font-weight: 700; font-size: 13.5px; letter-spacing: 0.12em; text-transform: uppercase;
-  color: #fff; text-shadow: 0 1px 3px rgba(2, 2, 16, 0.6);
-}
 .pcard-best {
   position: absolute; z-index: 2; right: 12px; bottom: 34px; max-width: calc(100% - 60px);
   padding: 4px 10px 3px; border-radius: 99px;
@@ -196,7 +200,7 @@ html { scrollbar-color: #b9bacb transparent; }
 
 /* Empty photo slot while filling in: a dashed frame where the photo will sit */
 .pcard-nophoto {
-  position: absolute; top: 54px; right: 14px; bottom: 36px; left: 44px;
+  position: absolute; top: 14px; right: 14px; bottom: 36px; left: 14px;
   border: 1.5px dashed rgba(184, 186, 232, 0.55); border-radius: 12px; background: rgba(117, 95, 240, 0.1);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px;
   text-align: center; color: #b4b6e0;
@@ -206,7 +210,7 @@ html { scrollbar-color: #b9bacb transparent; }
 .pcard-nophoto small { font-size: 11.5px; color: #9496c6; }
 /* Saved without a photo: the player's initials fill the slot */
 .pcard-monogram {
-  position: absolute; inset: 0 0 24px 40px;
+  position: absolute; inset: 0 0 24px 0;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
 }
 .pcard-monogram b { font-family: var(--card-display); font-weight: 800; font-size: 130px; line-height: 1; letter-spacing: -0.04em; color: rgba(255, 255, 255, 0.2); }
@@ -476,18 +480,6 @@ html { scrollbar-color: #b9bacb transparent; }
 .export-root .pcard { --w: 400px; animation: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset; }
 .export-root .pcard::after { display: none; }
 .export-card { background: transparent; }
-.export-tv {
-  position: relative; overflow: hidden; display: grid; place-items: center; color: #fff;
-  background:
-    radial-gradient(48% 70% at 50% 52%, rgba(117, 95, 240, 0.42), rgba(117, 95, 240, 0) 70%),
-    linear-gradient(180deg, #181a4a, #13143b 60%, #0d0e2c);
-}
-.export-tv-card { flex: none; transform-origin: center; }
-.export-tv .pcard { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset, 0 0 40px -6px rgba(180, 140, 255, 0.55), 0 50px 90px -30px rgba(2, 2, 16, 0.95); }
-.export-tv-head { position: absolute; top: 64px; left: 80px; }
-.export-tv-head p { font-family: var(--card-display); font-weight: 700; font-size: 34px; letter-spacing: 0.16em; text-transform: uppercase; color: #f7e4a1; }
-.export-tv-head span { display: block; margin-top: 6px; font-family: var(--card-text); font-weight: 500; font-size: 24px; color: #c5c6e4; }
-.export-tv-logo { position: absolute; right: 80px; bottom: 64px; height: 34px; width: auto; filter: brightness(0) invert(1); opacity: 0.85; }
 
 /* ── Organisers' card catch-up page ─────────────────────── */
 .catchup { max-width: 720px; margin: 0 auto; padding: 40px 20px; }

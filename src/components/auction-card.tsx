@@ -1,6 +1,7 @@
 import type React from "react";
 import { Camera, UserRound } from "lucide-react";
 import { SPORTS, type RegistrationInput, type SportKey } from "@/lib/registration";
+import athletiqLogo from "@/assets/athletiq-logo.png";
 
 export type Form = Omit<RegistrationInput, SportKey | "cricketRole" | "gender" | "jerseySize"> & Record<SportKey, string> & { cricketRole: string; gender: string; jerseySize: string };
 
@@ -53,12 +54,13 @@ export function AuctionCard({ form, final = false, photoOnFile = false }: { form
   return (
     <article className="pcard" aria-label="Your auction card preview">
       <div className="pcard-inner">
+        <header className="pcard-head">
+          <SenseCrest />
+          <p className="pcard-title">Sense Sports Carnival 2026</p>
+          <p className="pcard-powered">Powered by<img src={athletiqLogo} alt="Athletiq" /></p>
+        </header>
         <div className="pcard-top">
           {slot}
-          <div className="pcard-brand" aria-hidden="true">
-            <span className="pcard-vert">Sense Sports Carnival 2026</span>
-          </div>
-          <SenseCrest />
           {best && <span className="pcard-best">{best}</span>}
           <svg className="pcard-swoosh" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
             <defs>
