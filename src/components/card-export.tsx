@@ -77,20 +77,6 @@ export async function captureCard(card: HTMLElement, hasPhoto: boolean) {
   return png;
 }
 
-/** White version of a logo, drawn without ctx.filter (Safari has none). */
-function whiteLogo(img: HTMLImageElement, height: number) {
-  const width = Math.round((img.width / img.height) * height);
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d")!;
-  ctx.drawImage(img, 0, 0, width, height);
-  ctx.globalCompositeOperation = "source-in";
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, width, height);
-  return canvas;
-}
-
 function spaced(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, spacing: number) {
   const withSpacing = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
   if (typeof withSpacing.letterSpacing === "string") {
@@ -146,10 +132,9 @@ export async function paintTvSlide(cardPng: string) {
   ctx.font = '500 48px "Barlow"';
   ctx.fillText("Player auction · Tuesday, 8 December", 160, 270);
 
-  const mark = whiteLogo(logo, 68);
-  ctx.globalAlpha = 0.85;
-  ctx.drawImage(mark, TV_W - 160 - mark.width, TV_H - 128 - mark.height);
-  ctx.globalAlpha = 1;
+  const logoH = 68;
+  const logoW = Math.round((logo.width / logo.height) * logoH);
+  ctx.drawImage(logo, TV_W - 160 - logoW, TV_H - 128 - logoH, logoW, logoH);
 
   return canvas.toDataURL("image/jpeg", 0.95);
 }

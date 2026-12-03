@@ -177,13 +177,14 @@ html { scrollbar-color: #b9bacb transparent; }
 .pcard-head .pcard-crest { width: 22px; height: 22px; flex: none; }
 .pcard-title {
   flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  font-family: var(--card-display); font-weight: 700; font-size: 13.5px; letter-spacing: 0.1em; text-transform: uppercase; color: #f7e4a1;
+  font-family: var(--card-display); font-weight: 700; font-size: 14.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #f7e4a1;
 }
+/* Footer line at the bottom of the stats panel */
 .pcard-powered {
-  display: flex; align-items: center; gap: 5px; flex: none; white-space: nowrap;
-  font-family: var(--card-text); font-size: 9.5px; font-weight: 500; color: rgba(255, 255, 255, 0.7);
+  margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+  font-family: var(--card-text); font-size: 10px; font-weight: 500; color: rgba(255, 255, 255, 0.65);
 }
-.pcard-powered img { height: 9px; width: auto; filter: brightness(0) invert(1); opacity: 0.9; }
+.pcard-powered img { height: 11px; width: auto; }
 
 /* Photo */
 .pcard-top { position: relative; aspect-ratio: 4 / 3.5; background: radial-gradient(120% 90% at 60% 30%, #34368a 0%, #1a1b4c 55%, #121335 100%); }

@@ -57,7 +57,6 @@ export function AuctionCard({ form, final = false, photoOnFile = false }: { form
         <header className="pcard-head">
           <SenseCrest />
           <p className="pcard-title">Sense Sports Carnival 2026</p>
-          <p className="pcard-powered">Powered by<img src={athletiqLogo} alt="Athletiq" /></p>
         </header>
         <div className="pcard-top">
           {slot}
@@ -97,6 +96,7 @@ export function AuctionCard({ form, final = false, photoOnFile = false }: { form
             <span>Fun fact</span>
             <p className={form.funFact.trim() ? undefined : "is-empty"}>{form.funFact.trim() || "Your fun fact goes here."}</p>
           </div>
+          <p className="pcard-powered">Powered by<img src={athletiqLogo} alt="Athletiq" /></p>
         </div>
       </div>
     </article>
