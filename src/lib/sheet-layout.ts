@@ -31,5 +31,7 @@ export const LOG_SAVED_COLUMN = "C";
 
 /** Folder inside the Shared Drive that holds the auction-card photos. */
 export const PHOTO_FOLDER = "Player photos";
-/** Folder for the finished auction cards (card PNG + 4K TV slide per player). */
+/** Folder for the finished auction cards (PNG, one per player). */
 export const CARD_FOLDER = "Auction cards";
+/** Folder for the 4K TV slides (JPEG, one per player). */
+export const TV_FOLDER = "TV auction cards";

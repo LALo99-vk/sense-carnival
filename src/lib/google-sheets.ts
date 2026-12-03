@@ -180,6 +180,15 @@ export async function downloadDriveFile(fileId: string): Promise<{ bytes: Uint8A
   return { bytes: new Uint8Array(await response.arrayBuffer()), mimeType: response.headers.get("content-type") ?? "image/jpeg" };
 }
 
+/** Files in a top-level Shared Drive folder (not trashed). For maintenance scripts. */
+export async function listDriveFolder(folder: string): Promise<{ id: string; name: string; size?: string }[]> {
+  const parent = await folderId(folder);
+  const { driveId } = readConfig();
+  const q = encodeURIComponent(`'${parent}' in parents and trashed = false`);
+  const { response } = await authed(`${DRIVE_API}/files?q=${q}&supportsAllDrives=true&includeItemsFromAllDrives=true&corpora=drive&driveId=${driveId}&pageSize=1000&fields=files(id,name,size)`);
+  return ((await response.json()) as { files: { id: string; name: string; size?: string }[] }).files;
+}
+
 /** Moves a file to the Shared Drive's trash (recoverable for 30 days), e.g. a card that was replaced. */
 export async function trashDriveFile(fileId: string): Promise<void> {
   await authed(`${DRIVE_API}/files/${encodeURIComponent(fileId)}?supportsAllDrives=true`, {

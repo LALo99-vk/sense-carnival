@@ -1,7 +1,7 @@
 /**
- * Turns a saved registration into two images and stores them in Drive ("Auction cards"):
- *   - the card on its own, PNG, 1200px wide (rounded corners transparent), for print or sharing
- *   - a 4K TV slide, JPEG 3840×2160: the card centred on the navy stage, for the auction screen
+ * Turns a saved registration into two images and stores them in Drive:
+ *   - "Auction cards": the card on its own, PNG, 1200px wide (rounded corners transparent), for print or sharing
+ *   - "TV auction cards": a 4K TV slide, JPEG 3840×2160: the card centred on the navy stage, for the auction screen
  * Both are drawn from the same AuctionCard the player sees, off-screen, in their browser.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";

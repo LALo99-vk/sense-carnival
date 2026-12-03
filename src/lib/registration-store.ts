@@ -15,7 +15,7 @@
  * instead of six keep the submit wait to about two seconds.
  */
 import { claimDriveFile, downloadDriveFile, driveIdFromLink, sheetsApi, tabRange, trashDriveFile, uploadToDrive, withRetry, SheetsError } from "./google-sheets";
-import { CARD_FOLDER, LOG_LAST_COLUMN, LOG_TAB, PHOTO_FOLDER, PLAYER_COL, PLAYER_LAST_COLUMN, PLAYERS_TAB } from "./sheet-layout";
+import { CARD_FOLDER, TV_FOLDER, LOG_LAST_COLUMN, LOG_TAB, PHOTO_FOLDER, PLAYER_COL, PLAYER_LAST_COLUMN, PLAYERS_TAB } from "./sheet-layout";
 import type { CardImagesData, SubmissionData } from "./registration";
 
 export type SaveResult = { reference: string; lot: string; action: "new" | "updated"; savedAt: string; hasPhoto: boolean };
@@ -183,7 +183,7 @@ export async function photoForCard(phone: string, reference: string): Promise<{ 
 }
 
 /**
- * Saves the finished card PNG and TV slide JPEG to the "Auction cards" folder and links them
+ * Saves the card PNG to "Auction cards" and the TV slide JPEG to "TV auction cards", and links them
  * in the player's row. The previous images (from an earlier submission) go to the Drive trash.
  */
 export async function saveCardImages(data: CardImagesData): Promise<{ card: string; tv: string }> {
@@ -194,7 +194,7 @@ export async function saveCardImages(data: CardImagesData): Promise<{ card: stri
     const base = `Lot ${lot} – ${safeName}`;
     const [card, tv] = await Promise.all([
       withRetry(() => uploadToDrive(CARD_FOLDER, `${base}.png`, "image/png", dataUrlBytes(data.card))),
-      withRetry(() => uploadToDrive(CARD_FOLDER, `${base} (TV).jpg`, "image/jpeg", dataUrlBytes(data.tv))),
+      withRetry(() => uploadToDrive(TV_FOLDER, `${base} (TV).jpg`, "image/jpeg", dataUrlBytes(data.tv))),
     ]);
     const old = [row[PLAYER_COL.card], row[PLAYER_COL.tv]].map(driveIdFromLink).filter((id): id is string => Boolean(id));
     const cardColumn = String.fromCharCode(65 + PLAYER_COL.card);
