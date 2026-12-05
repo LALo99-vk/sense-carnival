@@ -40,5 +40,6 @@ dist-ssr
 .vercel
 
 # Old VANSA deploy script (not used for Sense) and design scratch backups
-deployment/
+deployment/*
+!deployment/deploy.sh
 .impeccable/backup/
