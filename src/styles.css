@@ -467,10 +467,9 @@ html { scrollbar-color: #b9bacb transparent; }
 .donebox dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .donebox .donebox-small { font-size: 13px; }
 .share { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-.share-label { font-size: 13.5px; line-height: 1.45; color: var(--mute); }
-.share-wait { margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--mute); }
+.share-wait { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--mute); }
 .share-wait svg { width: 16px; height: 16px; }
-.share-buttons { margin-top: 10px; display: flex; gap: 8px; }
+.share-buttons { display: flex; gap: 8px; }
 .share-btn {
   flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 14px;
   border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink);

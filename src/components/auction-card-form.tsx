@@ -266,7 +266,6 @@ export function AuctionCardForm() {
             )}
             {story !== null && (
               <div className="share">
-                <p className="share-label">Share your card on your Instagram story, WhatsApp or anywhere else.</p>
                 {story === undefined ? (
                   <p className="share-wait"><LoaderCircle className="spin" aria-hidden="true" /> Preparing your card…</p>
                 ) : (
