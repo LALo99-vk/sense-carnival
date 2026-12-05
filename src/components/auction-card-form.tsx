@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, Camera, Check, ClipboardCheck, LoaderCircle } from "lucide-react";
+import { ArrowLeft, Camera, Check, ClipboardCheck, Download, LoaderCircle, Share2 } from "lucide-react";
 import { CRICKET_ROLES, EMAIL_DOMAIN, FUN_FACT_MAX, GENDERS, JERSEY_SIZES, RATINGS, SPORTS, registrationSchema } from "@/lib/registration";
 import { AuctionCard, type Form } from "@/components/auction-card";
 import { CardSaver, type CardJob } from "@/components/card-export";
@@ -12,6 +12,30 @@ type Saved = { lot: string; action: "new" | "updated"; reference: string; savedA
 
 const EMPTY: Form = { fullName: "", phone: "", email: "", gender: "", jerseySize: "", badminton: "", tableTennis: "", pickleball: "", cricket: "", cricketRole: "", funFact: "", photo: "" };
 const FIELD_ORDER: (keyof Form)[] = ["fullName", "phone", "email", "gender", "jerseySize", "photo", "badminton", "tableTennis", "pickleball", "cricket", "cricketRole", "funFact"];
+
+/** The story image as a file, made ahead of time: iPhones only open the share menu if it's called straight from the tap. */
+function storyFile(dataUrl: string, name: string) {
+  const [head = "", body = ""] = dataUrl.split(",");
+  const mime = /:(.*?);/.exec(head)?.[1] ?? "image/jpeg";
+  const bytes = Uint8Array.from(atob(body), (c) => c.charCodeAt(0));
+  const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "player";
+  return new File([bytes], `sense-carnival-${slug}.jpg`, { type: mime });
+}
+
+function canShareFile(file: File) {
+  return typeof navigator !== "undefined" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+}
+
+function downloadFile(file: File) {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = file.name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
 
 /** Longest side 2048px, JPEG 0.9: sharp enough for the 4K TV slide; a 4–8 MB phone photo becomes ~0.5–1 MB. */
 async function resizePhoto(file: File): Promise<string> {
@@ -114,6 +138,8 @@ export function AuctionCardForm() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<Saved>();
   const [cardJob, setCardJob] = useState<CardJob>();
+  // The share/download image: undefined while it's being drawn, null if it couldn't be.
+  const [story, setStory] = useState<File | null>();
   const [failure, setFailure] = useState<string>();
   const [nudge, setNudge] = useState(0);
   // The confirmation is its own screen; start it (and the form, on the way back) from the top.
@@ -184,6 +210,7 @@ export function AuctionCardForm() {
       const { photo, ...details } = result.data;
       const photoId = photo ? await uploadedPhotoId(photo) : "";
       const response = await submitRegistration({ data: { ...details, photoId } });
+      setStory(undefined);
       setSaved(response);
       // Draw the finished card and TV slide and store them in Drive, in the background.
       setCardJob({ form: { ...form }, phone: details.phone, reference: response.reference, hasPhoto: response.hasPhoto });
@@ -202,7 +229,19 @@ export function AuctionCardForm() {
   const missing = REQUIRED.filter((key) => !isDone(form, key));
   const answered = REQUIRED.length - missing.length;
 
-  const saver = cardJob && <CardSaver key={cardJob.reference} job={cardJob} />;
+  const saver = cardJob && (
+    <CardSaver key={cardJob.reference} job={cardJob} onStory={(image) => setStory(image ? storyFile(image, cardJob.form.fullName) : null)} />
+  );
+
+  async function shareStory() {
+    if (!story) return;
+    try {
+      await navigator.share({ files: [story] });
+    } catch (error) {
+      // Closing the share menu is not an error; anything else falls back to a download.
+      if (!(error instanceof DOMException && error.name === "AbortError")) downloadFile(story);
+    }
+  }
 
   if (saved) {
     return (
@@ -224,6 +263,21 @@ export function AuctionCardForm() {
               <p className="donebox-small">{saved.hasPhoto
                 ? "We've kept the photo you sent earlier. To change it, go back, add a new one and submit again with the same phone number."
                 : "No photo yet. When you have one, go back, add it and submit again with the same phone number."}</p>
+            )}
+            {story !== null && (
+              <div className="share">
+                <p className="share-label">Share your card on your Instagram story, WhatsApp or anywhere else.</p>
+                {story === undefined ? (
+                  <p className="share-wait"><LoaderCircle className="spin" aria-hidden="true" /> Preparing your card…</p>
+                ) : (
+                  <div className="share-buttons">
+                    {canShareFile(story) && (
+                      <button type="button" className="share-btn share-btn-main" onClick={shareStory}><Share2 aria-hidden="true" /> Share</button>
+                    )}
+                    <button type="button" className="share-btn" onClick={() => downloadFile(story)}><Download aria-hidden="true" /> Download card</button>
+                  </div>
+                )}
+              </div>
             )}
             <p className="donebox-small">Made a mistake? Go back, fix it and submit again with the same phone number. It replaces this card.</p>
           </section>
