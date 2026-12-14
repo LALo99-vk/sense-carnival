@@ -504,14 +504,14 @@ function saleLine(M,s){
 function renderSide(M){
   const s=M.sales[M.sales.length-1];
   const top=M.sales.reduce((m,x)=>(!m||x.price>m.price)?x:m,null);
-  put("last", s?`${bigSticker(s)}<div class="to">${logo(s.team)}<span>${esc(s.team)}</span></div><div class="price">${num(s.price)}</div><p class="smeta">${saleLine(M,s)}</p><p class="topbuy">Top buy so far: <b>${esc(label(top.name))}, ${num(top.price)}</b></p>`
-    :`<div class="empty-last"><b>No stickers yet</b>Each house starts with ${num(S.setup.purse)} points. Every player starts at ${num(M.pots[0].base)}.</div>`);
+  put("last", s?`${bigSticker(s)}<div class="to">${logo(s.team)}<span>${esc(s.team)}</span></div><div class="price">${num(s.price)}</div><p class="smeta">${saleLine(M,s)}</p><p class="topbuy">Highest bid so far: <b>${esc(label(top.name))}, ${num(top.price)}</b></p>`
+    :`<div class="empty-last"><b>No players sold yet</b>Purse per house: ${num(S.setup.purse)} points. Base price: ${num(M.pots[0].base)}.</div>`);
   const b=S.pin>0&&S.pin<=M.pots.length?S.pin-1:(M.current>=0?M.current:M.total?M.pots.length-1:0);
   const left=M.waiting(b), inB=M.inPot(b), all=inB.length;
   const buyer=new Map(M.sales.map(x=>[key(x.name),x]));
   const tabs=M.pots.map((c,i)=>`<button type="button" class="${i===b?"on":""}" data-pot="${i+1}">Pot ${esc(c.name)}${M.inPot(i).length?` · ${M.inPot(i).length-M.waiting(i).length}/${M.inPot(i).length}`:""}</button>`).join("");
-  const head=!M.total?"Pots have not been drawn yet":!all?"No players in this pot":left.length?`${left.length} of ${all} still to be bought`:`All ${all} bought`;
-  put("pot",`<div class="pot-tabs">${tabs}</div><p class="pot-h">${head}</p><div class="tray ${all>20?"three":""}">${inB.map(p=>{ const x=buyer.get(key(p.name)); return x?`<span class="sold" style="${tvars(x.team)}" title="${esc(x.team)}, ${num(x.price)}"><b>${esc(p.name)}</b><i>${esc(x.team)} · ${num(x.price)}</i></span>`:`<span><b>${esc(p.name)}</b><i>Waiting</i></span>`; }).join("")}</div>`);
+  const head=!M.total?"Pots have not been drawn yet":!all?"No players in this pot":left.length?`${left.length} of ${all} yet to be auctioned`:`All ${all} sold`;
+  put("pot",`<div class="pot-tabs">${tabs}</div><p class="pot-h">${head}</p><div class="tray ${all>20?"three":""}">${inB.map(p=>{ const x=buyer.get(key(p.name)); return x?`<span class="sold" style="${tvars(x.team)}" title="${esc(x.team)}, ${num(x.price)}"><b>${esc(p.name)}</b><i>${esc(x.team)} · ${num(x.price)}</i></span>`:`<span><b>${esc(p.name)}</b><i>Yet to be auctioned</i></span>`; }).join("")}</div>`);
 }
 function renderSquads(M){
   const cols=M.teams.map(t=>{
@@ -528,7 +528,7 @@ function totals(M){ const spent=M.sales.reduce((a,s)=>a+s.price,0); return {spen
 function renderBar(M){
   const x=totals(M), c=M.current;
   put("bar", tile("Now auctioning", c>=0?`Pot ${esc(M.pots[c].name)}`:M.done?"Complete":"–")+tile("Left in pot", c>=0?M.waiting(c).length:0)+tile("Players sold", `${M.soldCount}${M.total?` / ${M.total}`:""}`)
-    +tile("Total spent", num(x.spent))+tile("Record buy", num(x.record))+(S.rotate?'<span class="rot">Squads every 60 seconds</span>':"")
+    +tile("Total spent", num(x.spent))+tile("Highest bid", num(x.record))+(S.rotate?'<span class="rot">Squads every 60 seconds</span>':"")
     +`<div class="brand">Powered by <img src="${ATHLETIQ}" alt="Athletiq"></div>`);
 }
 /* C: every minute, show the squads for 20 seconds */
@@ -544,9 +544,9 @@ function renderFinal(M){
   const by=[...M.teams].sort((a,b)=>b.left-a.left);
   const potName=s=>s.pot>=0?` · Pot ${esc(M.pots[s.pot].name)}`:"";
   put("final",`<div class="ftop"><h2>${M.done?"Auction complete":"Auction so far"}${S.mode==="demo"?" (sample data)":""}</h2>
-      <div class="stats">${tile("Players sold",M.sales.length)+tile("Total spent",num(x.spent))+tile("Average sale",num(x.avg))+tile("Record buy",num(x.record))}</div></div>
+      <div class="stats">${tile("Players sold",M.sales.length)+tile("Total spent",num(x.spent))+tile("Average sale",num(x.avg))+tile("Highest bid",num(x.record))}</div></div>
     <div class="fin">
-    <div class="box"><h3>Biggest buys</h3>${top.map((s,i)=>`<div class="frow"><em>${i+1}</em>${logo(s.team)}<b>${esc(s.name)}<small>${esc(s.team)}${potName(s)}</small></b><strong>${num(s.price)}</strong></div>`).join("")||"<p>No sales yet.</p>"}</div>
+    <div class="box"><h3>Top buys</h3>${top.map((s,i)=>`<div class="frow"><em>${i+1}</em>${logo(s.team)}<b>${esc(s.name)}<small>${esc(s.team)}${potName(s)}</small></b><strong>${num(s.price)}</strong></div>`).join("")||"<p>No sales yet.</p>"}</div>
     <div class="box"><h3>Houses by purse left</h3><div class="trow th"><em></em><span></span><b>House</b><span>Squad</span><span>Spent</span><span>Purse left</span><span>Top buy</span></div>
       ${by.map((t,i)=>{ const best=t.buys.reduce((m,s)=>(!m||s.price>m.price)?s:m,null); return `<div class="trow"><em>${i+1}</em>${logo(t.name)}<b>${esc(t.name)}</b><span>${t.size}/${t.target}</span><span>${num(t.spent)}</span><strong class="${t.left<0?"neg":""}">${num(t.left)}</strong><small>${best?`${esc(label(best.name))} · ${num(best.price)}`:"–"}</small></div>`; }).join("")}</div></div>`);
 }
@@ -631,7 +631,7 @@ function playQueue(){
   ov.setAttribute("style",`${tvars(s.team)};--stamp:#FFD400;--glow:${nk(s.team)==="thegoaldiggers"?"#2F47B5":house.color}`); // navy is too dark to glow
   ov.innerHTML=`<div class="arena"><canvas></canvas><i class="turf"></i><i class="beam l"></i><i class="beam r"></i><i class="lamps l"></i><i class="lamps r"></i><i class="line"></i><i class="pitch"></i><i class="led"><div>${`<span>Sense Sports Carnival</span><span>${esc(s.team)}</span>`.repeat(6)}</div></i></div><canvas></canvas><div class="sold-box">${S.mode==="demo"?'<p class="sample">Sample data, not a real sale</p>':""}
     ${bigSticker(s)}<div class="call"><p class="stamp">Sold!</p><h2 class="who ${s.name.length>17?"long":""}">${esc(s.name)}</h2>
-    <div class="deal"><div class="say">${logo(s.team)}<span>to ${esc(s.team)}</span></div><div class="price" id="countUp">${num(M.pots[s.pot]?.base??10000)}</div><p class="smeta">${saleLine(M,s)}</p>${record?'<p class="record">New record buy</p>':""}</div></div></div>`;
+    <div class="deal"><div class="say">${logo(s.team)}<span>to ${esc(s.team)}</span></div><div class="price" id="countUp">${num(M.pots[s.pot]?.base??10000)}</div><p class="smeta">${saleLine(M,s)}</p>${record?'<p class="record">New highest bid</p>':""}</div></div></div>`;
   const rt=ov.querySelector(".big .rt"); if(rt) rt.innerHTML=rt.textContent.split(" · ").filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join(" ");
   ov.className="show"; setTimeout(soldSound,300); crowd(ov.querySelector(".arena canvas")); confetti(ov.querySelector(":scope > canvas"), house.color);
   const el=$("countUp"), t0=performance.now()+1100, reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
