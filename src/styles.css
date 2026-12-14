@@ -505,3 +505,13 @@ html { scrollbar-color: #b9bacb transparent; }
 .catchup button:disabled { opacity: 0.6; cursor: progress; }
 .catchup ol { padding-left: 20px; line-height: 1.9; font-variant-numeric: tabular-nums; }
 .catchup-error { color: var(--error); }
+
+/* heads-up that leads to the live auction page */
+.auction-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; padding: 14px 18px; background: #ffd400; color: var(--navy); text-align: center; text-decoration: none; }
+.auction-bar-title { font-weight: 700; font-size: 16px; line-height: 1.35; text-wrap: balance; }
+.auction-bar-action { display: inline-block; padding: 9px 20px; border-radius: 999px; background: var(--navy); color: #fff; font-weight: 600; font-size: 14.5px; }
+.auction-bar:hover .auction-bar-action { text-decoration: underline; }
+.auction-bar:focus-visible { outline: 3px solid var(--navy); outline-offset: -5px; }
+.auction-bar[data-phase="live"] .auction-bar-title::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 9px; border-radius: 50%; background: #c8102e; animation: auction-blink 1.2s ease-in-out infinite; }
+@keyframes auction-blink { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .auction-bar-title::before { animation: none !important; } }

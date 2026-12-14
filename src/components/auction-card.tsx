@@ -80,7 +80,7 @@ export function AuctionCard({ form, final = false, photoOnFile = false }: { form
             <p className={name ? "pcard-name" : "pcard-name is-empty"} style={{ "--len": Math.max((name || "Your name").length, 10) } as React.CSSProperties}>
               {name || "Your name"}
             </p>
-            <p className={form.cricketRole ? "pcard-role" : "pcard-role is-empty"}>{roleLine(form.cricketRole) || "Cricket role"} <span>|</span> Auction · 8 Dec</p>
+            <p className={form.cricketRole ? "pcard-role" : "pcard-role is-empty"}>{roleLine(form.cricketRole) || "Cricket role"} <span>|</span> Auction · 15 Dec</p>
           </div>
         </div>
         <div className="pcard-panel">

@@ -148,7 +148,7 @@ export async function paintTvSlide(cardPng: string) {
   spaced(ctx, "SENSE SPORTS CARNIVAL 2026", 160, 196, 11);
   ctx.fillStyle = "#c5c6e4";
   ctx.font = '500 48px "Barlow"';
-  ctx.fillText("Player auction · Tuesday, 8 December", 160, 270);
+  ctx.fillText("Player auction · Tuesday, 15 December", 160, 270);
 
   const logoH = 68;
   const logoW = Math.round((logo.width / logo.height) * logoH);
@@ -180,7 +180,7 @@ export async function paintStorySlide(cardPng: string) {
   ctx.fillStyle = "#c5c6e4";
   ctx.font = '500 38px "Barlow"';
   ctx.textAlign = "center";
-  ctx.fillText("Player auction · Tuesday, 8 December", STORY_W / 2, 394);
+  ctx.fillText("Player auction · Tuesday, 15 December", STORY_W / 2, 394);
 
   const scale = Math.min(800 / card.width, 1080 / card.height);
   const width = Math.round(card.width * scale);

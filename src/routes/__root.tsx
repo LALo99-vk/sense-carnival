@@ -76,9 +76,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#13143b" },
       { title: "Sense Carnival 2026 · Make your auction card" },
-      { name: "description", content: "Player registration for the Sense Carnival auction on 8 December at Sense HQ. Every player, captains included, fills it in." },
+      { name: "description", content: "Player registration for the Sense Carnival auction on 15 December at Sense HQ. Every player, captains included, fills it in." },
       { property: "og:title", content: "Sense Carnival 2026 · Make your auction card" },
-      { property: "og:description", content: "Register for the player auction on 8 December at Sense HQ. Carnival on 18 December." },
+      { property: "og:description", content: "Register for the player auction on 15 December at Sense HQ. Carnival on 18 December." },
       { property: "og:type", content: "website" },
     ],
     links: [

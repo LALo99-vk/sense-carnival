@@ -6,6 +6,7 @@ import { CardSaver, type CardJob } from "@/components/card-export";
 import { REGISTRATION_CLOSED, submitRegistration, uploadRegistrationPhoto } from "@/lib/submit-registration";
 import senseLogo from "@/assets/sense-logo.jpg";
 import athletiqLogo from "@/assets/athletiq-logo.png";
+import { AuctionBanner } from "@/components/auction-banner";
 
 type Errors = Partial<Record<keyof Form, string>>;
 type Saved = { lot: string; action: "new" | "updated"; reference: string; savedAt: string; hasPhoto: boolean };
@@ -254,7 +255,7 @@ export function AuctionCardForm() {
           <div className="donepage-card"><AuctionCard form={form} final photoOnFile={saved.hasPhoto} /></div>
           <section className="donebox" role="status">
             <h1><span className="done-mark"><Check aria-hidden="true" /></span>{saved.action === "new" ? "Registration complete" : "Your card is updated"}</h1>
-            <p>You're in the auction. See you on Tuesday, 8 December at the Sense HQ office. This is the card the room will see when your name is called.</p>
+            <p>You're in the auction. See you on Tuesday, 15 December at the Sense HQ office. This is the card the room will see when your name is called.</p>
             <dl>
               <dt>Reference</dt><dd>{saved.reference}</dd>
               <dt>Saved at</dt><dd>{saved.savedAt} IST</dd>
@@ -289,6 +290,7 @@ export function AuctionCardForm() {
 
   return (
     <>
+    <AuctionBanner />
     <div className="page">
       <section className="intro">
         <img className="intro-logo" src={senseLogo} alt="Sense" />
@@ -297,7 +299,7 @@ export function AuctionCardForm() {
 
         <ul className="dates" aria-label="Key dates">
           <li className="date date-auction">
-            <span className="date-day">08</span>
+            <span className="date-day">15</span>
             <span className="date-month">December 2026</span>
             <span className="date-weekday">Tuesday</span>
             <b>The Auction</b>
@@ -318,7 +320,6 @@ export function AuctionCardForm() {
             <div>
               <p className="notice-tag">Compulsory</p>
               <p className="notice-title">This form is compulsory to fill for everyone, players and captains.</p>
-              <p className="notice-sub">Please fill it in before Monday, 7 December.</p>
             </div>
           </div>
           <div className="notice-msg">
