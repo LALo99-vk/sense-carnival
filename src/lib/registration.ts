@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // Opened and closed by hand: set to false when the organisers say registration is over.
-export const REGISTRATION_OPEN = true;
+export const REGISTRATION_OPEN = false;
 
 export const SPORTS = [
   { key: "badminton", label: "Badminton", tone: "yellow" },
