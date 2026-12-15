@@ -37,7 +37,7 @@ export function RegistrationClosed() {
         </a>
 
         <dl className="cl-nums" aria-label="Registrations">
-          <div><dt>Players</dt><dd>52</dd></div>
+          <div><dt>Players</dt><dd>57</dd></div>
           <div><dt>Captains</dt><dd>8</dd></div>
           <div><dt>Houses</dt><dd>4</dd></div>
         </dl>
