@@ -503,6 +503,7 @@ function page(M,t){
   const rows=M.pots.map((c,i)=>{
     const got=t.byPot[i].map(s=>slot(s,S.fresh===key(s.name)));
     for(let k=got.length;k<c.quota;k++) got.push(`<div class="st empty">${k+1}</div>`);
+    if(i===M.pots.length-1) for(let k=0;k<t.extraOpen;k++) got.push(`<div class="st empty" title="Extra buy: any pot">+1</div>`);
     return `<div class="prow ${i===cur?"cur":""}"><em>Pot ${esc(c.name)}</em><div class="slots">${got.join("")}</div></div>`;
   }).join("");
   const fav=S.fav&&nk(S.fav)===nk(t.name);
