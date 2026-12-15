@@ -329,13 +329,6 @@ export function AuctionCardForm() {
         </div>
       </section>
 
-      <aside className="stage" aria-live="polite">
-        <div className="swing">
-          <AuctionCard form={form} />
-        </div>
-        <p className="stage-hint">Your card builds as you fill the form. These are the details the room will see when your name is called.</p>
-      </aside>
-
       <div className="formwrap">
         <form className="regcard" onSubmit={submit} noValidate aria-labelledby="form-title">
           <div className="regcard-head">
