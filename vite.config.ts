@@ -17,7 +17,7 @@ export default defineConfig(({ command }) => ({
       server: { entry: "server" },
     }),
     // Build-only. The deploy sets NITRO_PRESET=node_server, which writes .output/server/index.mjs.
-    ...(command === "build" ? [nitro()] : []),
+    ...(command === "build" ? [nitro({ compressPublicAssets: { gzip: true, brotli: true } })] : []),
     viteReact(),
   ],
   resolve: {

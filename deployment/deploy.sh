@@ -165,6 +165,7 @@ cat > "$WORK/taskdef.json" <<EOF
         { "name": "NODE_ENV", "value": "production" },
         { "name": "PORT", "value": "3000" },
         { "name": "GOOGLE_SHEETS_ID", "value": "1y6X7DxVCcUIr527KVYV8fhICqqM8ILjAQ8_Dl-bTiUw" },
+        { "name": "CARNIVAL_SHEET_ID", "value": "1WfsXzlgftPHgFcPqgES0NhL9eGQ-ur8GjPV4vV6rkC8" },
         { "name": "GOOGLE_DRIVE_ID", "value": "0AIiqtcU1wjOtUk9PVA" },
         { "name": "GOOGLE_SA_EMAIL", "value": "sports-day-reader@inmobi-sports-day-2026-506913.iam.gserviceaccount.com" }
       ],
