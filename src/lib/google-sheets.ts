@@ -157,7 +157,13 @@ export async function uploadToDrive(folder: string, fileName: string, mimeType: 
  */
 export async function claimDriveFile(folder: string, fileId: string, fileName: string): Promise<{ id: string; link: string }> {
   const parent = await folderId(folder);
-  const { response } = await authed(`${DRIVE_API}/files/${encodeURIComponent(fileId)}?supportsAllDrives=true&fields=id,webViewLink,parents,trashed`, {
+  const url = `${DRIVE_API}/files/${encodeURIComponent(fileId)}?supportsAllDrives=true`;
+  // The id comes from the browser: look before renaming, so only a fresh upload can be claimed.
+  const before = (await (await authed(`${url}&fields=name,parents,trashed`)).response.json()) as { name?: string; parents?: string[]; trashed?: boolean };
+  if (before.trashed || !before.parents?.includes(parent) || !(before.name?.startsWith("Not submitted yet") || before.name === fileName)) {
+    throw new SheetsError("Could not confirm the photo: please add it again.", 400);
+  }
+  const { response } = await authed(`${url}&fields=id,webViewLink,parents,trashed`, {
     method: "PATCH",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ name: fileName }),

@@ -48,7 +48,7 @@ export const registrationSchema = z.object({
   cricket: rating("cricket"),
   cricketRole: z.enum(CRICKET_ROLES, { errorMap: () => ({ message: "Pick your cricket role, or NA." }) }),
   funFact: z.string().trim().min(3, "Add a fun fact for your card.").max(FUN_FACT_MAX, `Keep it under ${FUN_FACT_MAX} characters.`),
-  // Optional: a player without a photo can register now and add one later by submitting again with the same phone.
+  // Optional: a player without a photo can register now and send one to the organisers later.
   photo: z
     .string()
     .max(PHOTO_MAX_CHARS, "That photo is too large.")

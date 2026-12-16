@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { cardImagesSchema, cardPhotoSchema, isRegistrationClosed, photoUploadSchema, submissionSchema } from "./registration";
-import { photoForCard, playersWithoutCards, saveCardImages, saveRegistration, uploadPhoto } from "./registration-store";
+import { ALREADY_REGISTERED, photoForCard, playersWithoutCards, saveCardImages, saveRegistration, uploadPhoto } from "./registration-store";
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -31,6 +31,7 @@ export const submitRegistration = createServerFn({ method: "POST" })
     try {
       return await saveRegistration(data);
     } catch (error) {
+      if (error instanceof Error && error.message === ALREADY_REGISTERED) throw new Error(ALREADY_REGISTERED);
       // Last line of defence: the entry goes to the server log, so it can be
       // recovered by hand even if Google was unreachable.
       console.error("[registration] NOT SAVED", JSON.stringify(data), error);

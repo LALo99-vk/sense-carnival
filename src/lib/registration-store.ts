@@ -6,8 +6,8 @@
  *      Shared Drive; Drive must report the full size. See uploadPhoto().
  *   1. Confirm that photo is in the photo folder and give it its final name, while
  *      reading the Players tab at the same time.
- *   2. Add the player to "Players" with the next lot number, or update their row
- *      if this phone number registered before (they keep their lot number).
+ *   2. Add the player to "Players" with the next lot number. A phone number that is
+ *      already registered is refused: saved rows are only changed by organisers.
  *   3. Record the submission in "All submissions" as saved. If anything failed,
  *      the attempt is still recorded there as "No" with the reason.
  * Any failure throws, and the form tells the player nothing was confirmed.
@@ -19,6 +19,8 @@ import { CARD_FOLDER, TV_FOLDER, LOG_LAST_COLUMN, LOG_TAB, PHOTO_FOLDER, PLAYER_
 import type { CardImagesData, SubmissionData } from "./registration";
 
 export type SaveResult = { reference: string; lot: string; action: "new" | "updated"; savedAt: string; hasPhoto: boolean };
+
+export const ALREADY_REGISTERED = "ALREADY_REGISTERED";
 
 type ValueRange = { values?: string[][] };
 type WriteResponse = { updatedRange?: string; updatedRows?: number; updatedData?: ValueRange };
@@ -101,15 +103,10 @@ async function savePlayer(rows: string[][], data: SubmissionData, photoLink: str
     return { lot, action: "new", photoLink };
   }
   const lot = existing[PLAYER_COL.lot] || lotLabel(index + 1);
-  // Submitted again without a photo: keep the one already on file.
-  photoLink ||= existing[PLAYER_COL.photo] ?? "";
   // A retry of a write that already landed: nothing more to do.
-  if (existing[PLAYER_COL.reference] === reference) return { lot, action: existing[PLAYER_COL.timesUpdated] === "0" ? "new" : "updated", photoLink };
-  const timesUpdated = String((Number(existing[PLAYER_COL.timesUpdated]) || 0) + 1);
-  const row = [lot, ...cardColumns(data, photoLink), existing[PLAYER_COL.card] ?? "", existing[PLAYER_COL.tv] ?? "", existing[PLAYER_COL.registeredAt] || at, at, timesUpdated, reference];
-  const rowNumber = index + 2;
-  await writeRow(PLAYERS_TAB, `A${rowNumber}:${PLAYER_LAST_COLUMN}${rowNumber}`, row, "your row in Players");
-  return { lot, action: "updated", photoLink };
+  if (existing[PLAYER_COL.reference] === reference) return { lot, action: "new", photoLink: existing[PLAYER_COL.photo] ?? "" };
+  // A phone number proves nothing about who is typing, so the public form never changes a saved row.
+  throw new SheetsError(ALREADY_REGISTERED, 409);
 }
 
 function dataUrlBytes(dataUrl: string) {
@@ -168,6 +165,8 @@ async function latestRow(phone: string, reference: string) {
   if (!row || row[PLAYER_COL.reference] !== reference) {
     throw new SheetsError("This card is not the player's latest submission.", 409);
   }
+  // Card images are saved once. After that nothing public may replace them or read the photo.
+  if (row[PLAYER_COL.card] && row[PLAYER_COL.tv]) throw new SheetsError("This card is already saved.", 409);
   return { row, rowNumber: index + 2 };
 }
 

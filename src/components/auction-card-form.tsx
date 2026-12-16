@@ -218,8 +218,11 @@ export function AuctionCardForm() {
       setNudge((n) => n + 1);
     } catch (error) {
       const closed = error instanceof Error && error.message.includes(REGISTRATION_CLOSED);
+      const taken = error instanceof Error && error.message.includes("ALREADY_REGISTERED");
       setFailure(closed
         ? "Registration has closed. Please contact Team Athletiq."
+        : taken
+        ? "This phone number is already registered, so nothing was changed. To correct your details, contact Team Athletiq."
         : "We couldn't save your card, so nothing was submitted. Check your connection and try again.");
     } finally {
       setSaving(false);
@@ -260,11 +263,7 @@ export function AuctionCardForm() {
               <dt>Reference</dt><dd>{saved.reference}</dd>
               <dt>Saved at</dt><dd>{saved.savedAt} IST</dd>
             </dl>
-            {!form.photo && (
-              <p className="donebox-small">{saved.hasPhoto
-                ? "We've kept the photo you sent earlier. To change it, go back, add a new one and submit again with the same phone number."
-                : "No photo yet. When you have one, go back, add it and submit again with the same phone number."}</p>
-            )}
+            {!form.photo && <p className="donebox-small">No photo yet. When you have one, send it to Team Athletiq.</p>}
             {story !== null && (
               <div className="share">
                 {story === undefined ? (
@@ -279,7 +278,7 @@ export function AuctionCardForm() {
                 )}
               </div>
             )}
-            <p className="donebox-small">Made a mistake? Go back, fix it and submit again with the same phone number. It replaces this card.</p>
+            <p className="donebox-small">Made a mistake? Contact Team Athletiq and they'll correct it.</p>
           </section>
         </main>
       </div>
@@ -379,7 +378,7 @@ export function AuctionCardForm() {
                 </span>
               </label>
             </Field>
-            <p className="help">No photo handy? Submit without one. Add it later by submitting again with the same phone number.</p>
+            <p className="help">No photo handy? Submit without one and send it to Team Athletiq later.</p>
           </Section>
 
           <Section n={4} title="Rate yourself" note="1 = beginner, 5 = pro. Pick NA for any sport you don't play.">
@@ -404,7 +403,7 @@ export function AuctionCardForm() {
             <button className="submit" type="submit" disabled={saving || photoBusy}>
               {saving ? <><LoaderCircle className="spin" aria-hidden="true" /> Saving your card…</> : "Submit registration"}
             </button>
-            <p className="submit-note">Takes a couple of seconds. Don't close the page. Need to change something later? Submit again with the same phone number and your card is replaced.</p>
+            <p className="submit-note">Takes a couple of seconds. Don't close the page. Check your details first: only Team Athletiq can change them later.</p>
           </div>
         </form>
         <p className="powered">Organised by <img src={athletiqLogo} alt="Team Athletiq" width={96} height={16} /></p>
