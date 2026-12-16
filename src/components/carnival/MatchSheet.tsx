@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { eventOf, fullName, houseOf, slotRef, type Match } from "@/lib/carnival/model";
 import { cn } from "@/lib/utils";
-import { Crest, Scores, StatusTag, whenWhere } from "./shared";
+import { Crest, Scores, StatusTag, courtOf } from "./shared";
 
-/** Tap a match: full names, houses, time, court, score, and where the winner goes. */
+/** Tap a match: full names, houses, court, score, and where the winner goes. */
 export function MatchSheet({ match, all, onClose }: { match: Match | undefined; all: Match[]; onClose: () => void }) {
   // Keep the last match on screen while the sheet slides away.
   const [shown, setShown] = useState(match);
@@ -19,7 +19,7 @@ export function MatchSheet({ match, all, onClose }: { match: Match | undefined; 
         <div className="sc-sheet-in">
           <DrawerTitle className="sc-h2">{m.round}</DrawerTitle>
           <DrawerDescription className="sc-sheet-sub">
-            {[fullName(eventOf(m.event)), m.no && `M${m.no}`, whenWhere(m)].filter(Boolean).join(" · ")} <StatusTag match={m} />
+            {[fullName(eventOf(m.event)), m.no && `M${m.no}`, courtOf(m)].filter(Boolean).join(" · ")} <StatusTag match={m} />
           </DrawerDescription>
           {([0, 1] as const).map((i) => {
             const s = m.sides[i];
@@ -36,7 +36,7 @@ export function MatchSheet({ match, all, onClose }: { match: Match | undefined; 
           })}
           {next && (
             <p className="sc-note">
-              {m.winner ? "The winner went" : "The winner goes"} to the {next.round.toLowerCase()}{next.no ? `, M${next.no}` : ""}{whenWhere(next) && ` (${whenWhere(next)})`}.
+              {m.winner ? "The winner went" : "The winner goes"} to the {next.round.toLowerCase()}{next.no ? `, M${next.no}` : ""}{courtOf(next) && ` (${courtOf(next)})`}.
             </p>
           )}
         </div>

@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { isKnown, sideText, slotRef, type Match, type Side } from "@/lib/carnival/model";
-import { Crest, SideLine, StatusTag, whenWhere } from "./shared";
+import { Crest, SideLine, StatusTag, courtOf } from "./shared";
 
 /*
  * A knockout draw that works on a phone (from the EY pickleball site): the
@@ -11,7 +11,7 @@ import { Crest, SideLine, StatusTag, whenWhere } from "./shared";
  * screens show more rounds with the same mechanism.
  */
 const H = 98; // tile
-const META = 28; // time and court line
+const META = 28; // match number and court line
 const ROW = 35; // one side
 const G = 14; // between tiles
 const GAP = 32; // between rounds
@@ -178,7 +178,7 @@ export function Bracket({ matches, onOpen }: { matches: Match[]; onOpen: (m: Mat
             >
               <span className="sc-tile-head">
                 {m.no !== undefined && <b>M{m.no}</b>}
-                <span>{whenWhere(m)}</span>
+                <span>{courtOf(m)}</span>
                 <StatusTag match={m} />
               </span>
               <SideLine match={m} side={0} crest={22} text={tileName} />

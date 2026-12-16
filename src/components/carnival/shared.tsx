@@ -3,7 +3,7 @@ import diggers from "@/assets/houses/mark-diggers.webp";
 import strikers from "@/assets/houses/mark-strikers.webp";
 import kings from "@/assets/houses/mark-kings.webp";
 import { cn } from "@/lib/utils";
-import { clockLabel, eventOf, fullName, houseOf, isKnown, sideText, type HouseId, type Match, type Side } from "@/lib/carnival/model";
+import { eventOf, fullName, houseOf, isKnown, sideText, type HouseId, type Match, type Side } from "@/lib/carnival/model";
 
 const MARKS: Record<HouseId, string> = { wolves, diggers, strikers, kings };
 export const markOf = (house: HouseId) => MARKS[house];
@@ -15,8 +15,8 @@ export function Crest({ house, size = 24, named }: { house: HouseId | undefined;
   return <img className="sc-crest" src={MARKS[house]} alt={named ? "" : name} title={name} width={size} height={size} />;
 }
 
-export const whenWhere = (m: Match) =>
-  [m.minutes !== undefined ? clockLabel(m.minutes) : m.time, m.court && (/^\d+$/.test(m.court) ? `Court ${m.court}` : m.court)].filter(Boolean).join(" · ");
+/** Times are never shown on the site; the sheet's Time column only puts matches in order. */
+export const courtOf = (m: Match) => (m.court && /^\d+$/.test(m.court) ? `Court ${m.court}` : m.court);
 
 export function StatusTag({ match }: { match: Match }) {
   if (match.status === "live") return <span className="sc-live">Live</span>;
@@ -62,7 +62,7 @@ export function MatchRow({ match, onOpen }: { match: Match; onOpen: (m: Match) =
       </span>
       <SideLine match={match} side={0} />
       <SideLine match={match} side={1} />
-      {whenWhere(match) && <span className="sc-row-when">{whenWhere(match)}</span>}
+      {courtOf(match) && <span className="sc-row-when">{courtOf(match)}</span>}
     </button>
   );
 }

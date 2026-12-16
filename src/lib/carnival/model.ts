@@ -485,7 +485,7 @@ export function eventStage(data: Carnival, event: string): { text: string; state
   const live = list.find((m) => m.status === "live");
   if (live) return { text: live.round, state: "live" };
   const next = list.filter((m) => m.status === "upcoming").sort((a, b) => b.size - a.size || Number(b.bronze) - Number(a.bronze))[0];
-  return { text: next ? `${next.round}${next.minutes !== undefined ? `, ${clockLabel(next.minutes)}` : " next"}` : "In play", state: "open" };
+  return { text: next ? next.round : "In play", state: "open" };
 }
 
 /** Matches for a typed name: a player, a pair or a house. */

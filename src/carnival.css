@@ -1,7 +1,7 @@
 /*
  * Sense Sports Carnival 2026 site. The look is the organiser's rules handbook:
  * paper ground, navy ink, Anton capitals over Outfit, the four Sense colours as
- * flat solid blocks, big circles cut off by the page edge.
+ * flat solid blocks.
  * Colour means one thing each: the Sense colours are the four sports; a house
  * is always its own crest. Base rules are the phone; 700px and 1080px add room.
  */
@@ -67,9 +67,6 @@
 
 /* ── Home ───────────────────────────────────────────────── */
 .sc-hero { position: relative; overflow: hidden; }
-.sc-hero::before, .sc-hero::after { content: ""; position: absolute; border-radius: 50%; }
-.sc-hero::before { width: 290px; height: 290px; right: -182px; top: 112px; background: var(--sc-orange); }
-.sc-hero::after { width: 72px; height: 72px; right: 66px; top: 300px; background: var(--sc-yellow); }
 .sc-hero-in { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 36px 20px 40px; display: grid; gap: 44px; }
 .sc-title h1 { max-width: 8em; font: 400 clamp(3.5rem, 17vw, 6rem) / 1.02 "Anton", sans-serif; text-transform: uppercase; text-wrap: balance; }
 .sc-title p { margin-top: 16px; max-width: 21ch; font-size: 1.125rem; line-height: 1.45; font-weight: 500; }
@@ -89,7 +86,7 @@
 .sc-sport ul { margin-top: 18px; }
 .sc-sport li { border-top: 1.5px solid rgb(19 20 59 / 0.28); }
 .sc .sc-sport li button { display: flex; width: 100%; min-height: 64px; padding: 10px 0; align-items: center; justify-content: space-between; gap: 12px; }
-.sc-sport li button > span { display: grid; gap: 2px; font-size: 0.9375rem; line-height: 1.35; }
+.sc-sport li button > span:first-child { display: grid; gap: 2px; font-size: 0.9375rem; line-height: 1.35; }
 .sc-sport li .sc-live { margin-right: 6px; }
 .sc-sport li b { font-size: 1.0625rem; font-weight: 700; }
 
@@ -213,16 +210,16 @@
 
 /* Winners: the one dark room on the site, so the metal shines. Ribbons carry the sport's colour. */
 .sc-hall { background: var(--sc-ink); color: #fff; }
-.sc-stage { --medal: min(68vw, 320px); position: relative; overflow: clip; scroll-margin-top: 57px; }
-.sc-hang { position: relative; height: calc(var(--medal) + 62px); touch-action: pan-y; }
+.sc-stage { --medal: min(76vw, 330px); position: relative; overflow: clip; scroll-margin-top: 57px; }
+.sc-hang { position: relative; height: calc(var(--medal) + 28px); touch-action: pan-y; }
 .sc-swing { position: absolute; inset: 0; transform: translateY(-115%); transform-origin: 50% -60%; }
-.sc .sc-medal-face { position: absolute; top: 44px; left: 50%; width: var(--medal); height: var(--medal); margin-left: calc(var(--medal) / -2); border-radius: 50%; cursor: grab; touch-action: pan-y; }
+.sc .sc-medal-face { position: absolute; top: 34px; left: 50%; width: var(--medal); height: var(--medal); margin-left: calc(var(--medal) / -2); border-radius: 50%; cursor: grab; touch-action: pan-y; }
 /* a painted shadow: a live one would be redrawn on every frame of the spin */
 .sc-shade { position: absolute; inset: 14% 8% -2%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.5) 72%, transparent); }
 .sc .sc-medal-face:active { cursor: grabbing; }
 .sc-medal-face canvas { position: relative; display: block; width: 100%; height: 100%; }
 /* the knot sits in the medal's ring, 7.3% down its canvas */
-.sc .sc-ribbon { height: auto; position: absolute; left: 50%; bottom: calc(100% - 44px - var(--medal) * 0.078); width: calc(var(--medal) * 0.62); transform: translateX(-50%); pointer-events: none; }
+.sc .sc-ribbon { height: auto; position: absolute; left: 50%; bottom: calc(100% - 34px - var(--medal) * 0.078); width: calc(var(--medal) * 0.62); transform: translateX(-50%); pointer-events: none; }
 .sc .sc-hint { position: absolute; inset: auto 0 4px; display: flex; justify-content: center; align-items: center; gap: 6px; color: #b9bad6; font-size: 0.8125rem; }
 .sc-hint svg { width: 14px; height: 14px; }
 .sc-cite { padding: 14px 20px 32px; }
@@ -254,7 +251,38 @@
 .sc .sc-pick-events button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--sc-ink), 0 0 0 4px #fff; }
 .sc .sc-hall :focus-visible { outline-color: var(--sc-yellow); }
 
+/* Phones: each sport is one compact card, its events side by side. */
+@media (max-width: 699px) {
+  .sc .sc-sports .sc-wide { display: none; }
+  .sc-sports { gap: 10px; padding: 0 20px 36px; }
+  .sc-sport { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; padding: 16px 0 0; border-radius: 18px; overflow: hidden; }
+  .sc .sc-sport h2 { padding-left: 18px; font-size: 1.625rem; }
+  .sc .sc-sport > p { margin: 0; padding-right: 18px; font-size: 0.875rem; }
+  .sc .sc-sport ul { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 12px; border-top: 1px solid rgb(19 20 59 / 0.28); }
+  .sc .sc-sport li { border: 0; }
+  .sc .sc-sport li + li { border-left: 1px solid rgb(19 20 59 / 0.28); }
+  .sc .sc-sport li button { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 12px; height: 100%; min-height: 84px; padding: 12px 4px 14px 12px; }
+  .sc .sc-sport li:first-child button { padding-left: 18px; }
+  .sc .sc-sport li button:active { background: rgb(19 20 59 / 0.1); }
+  .sc .sc-sport li button > span:first-child { display: grid; justify-items: start; gap: 4px; }
+  .sc-sport .sc-go { display: inline-flex; align-items: center; gap: 5px; height: 32px; margin-top: auto; padding: 0 12px; border-radius: 99px; background: var(--sc-paper); font-size: 0.875rem; font-weight: 700; }
+  .sc .sc-sport .sc-go svg { width: 15px; height: 15px; }
+  .sc .sc-sport li button:active .sc-go { background: var(--sc-ink); color: #fff; }
+  .sc .sc-sport li b { font-size: 1.0625rem; }
+  .sc .sc-sport li button > span:first-child > span { font-size: 0.875rem; line-height: 1.3; }
+  .sc-slim { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+  .sc .sc-sport .sc-live { display: table; margin: 0 0 3px; }
+  .sc .sc-sport li:only-child button { flex-direction: row; align-items: center; justify-content: space-between; min-height: 70px; padding-right: 18px; }
+  .sc .sc-sport li:only-child .sc-go { margin: 0; }
+  .sc .sc-sport li:only-child .sc-live { display: inline-block; margin: 0 4px 0 0; }
+}
+
+@media (max-width: 350px) {
+  .sc .sc-sport .sc-go { padding: 0 9px; gap: 3px; }
+}
+
 @media (min-width: 700px) {
+  .sc .sc-slim, .sc .sc-go > span { display: none; }
   .sc-stage { --medal: clamp(330px, min(46vw, 100svh - 290px), 560px); display: grid; grid-template-columns: 1fr 1fr; align-items: center; max-width: 1304px; margin: 0 auto; padding: 0 32px; overflow: visible; overflow-y: clip; scroll-margin-top: 69px; }
   .sc-hang { height: calc(var(--medal) + 110px); }
   .sc-pick { grid-template-columns: 1fr 3fr 3fr 3fr; gap: 14px; max-width: 1304px; margin: 0 auto; padding: 14px 32px; border-bottom: 1px solid #2b2c5c; }
@@ -310,8 +338,6 @@
   .sc-brand > span { display: block; font-size: 1.25rem; }
   .sc-by { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; }
   .sc-by img { height: 14px; }
-  .sc-hero::before { width: 560px; height: 560px; right: max(-170px, calc(50vw - 790px)); top: 20px; }
-  .sc-hero::after { width: 150px; height: 150px; right: calc(max(-170px, 50vw - 790px) + 520px); top: 330px; }
   .sc-hero-in { grid-template-columns: 1fr 420px; align-items: center; padding-block: 64px 72px; }
   .sc-title p { max-width: 34ch; font-size: 1.25rem; }
   /* the two outer blocks run to the screen edge, so they get the side margin on top of an equal share */

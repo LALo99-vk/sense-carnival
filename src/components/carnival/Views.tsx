@@ -40,14 +40,16 @@ export function HomeView({ data, openEvent, openPoints }: ViewProps & { openPoin
             <ul>
               {eventsIn(sport.id).map((e) => {
                 const stage = eventStage(data, e.id);
+                const winner = podiumOf(data, e.id).gold?.house;
                 return (
                   <li key={e.id}>
                     <button type="button" onClick={() => openEvent(e.id)}>
                       <span>
-                        <b>{eventLabel(e)}</b>
-                        <span>{stage.state === "live" && <span className="sc-live">Live</span>} {stage.text}</span>
+                        <b>{e.category === "team" ? eventLabel(e) : <>{e.short}<span className="sc-wide"> Doubles</span></>}</b>
+                        {winner && <span className="sc-slim"><Crest house={winner} size={26} /> Won</span>}
+                        <span className={cn(winner && "sc-wide")}>{stage.state === "live" && <span className="sc-live">Live</span>} {stage.text.replace("-final", "\u2011final")}</span>
                       </span>
-                      <ArrowRight aria-hidden="true" />
+                      <span className="sc-go"><span>View</span><ArrowRight aria-hidden="true" /></span>
                     </button>
                   </li>
                 );

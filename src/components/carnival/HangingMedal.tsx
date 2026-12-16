@@ -38,7 +38,7 @@ export default function HangingMedal({ strike, event }: { strike: Strike; event:
     let slow = 0;
     let onScreen = true;
     const fit = (blurred: boolean) => {
-      const full = Math.min(canvas.clientWidth * Math.min(devicePixelRatio, 2), 1200);
+      const full = Math.min(canvas.clientWidth * Math.min(devicePixelRatio, 3), 1200);
       const px = Math.round(blurred ? full * detail : full);
       if (px && canvas.width !== px) canvas.width = canvas.height = px;
     };
