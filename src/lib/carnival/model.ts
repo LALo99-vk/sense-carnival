@@ -21,12 +21,13 @@ export const HOUSES: House[] = [
 export const houseOf = (id: HouseId) => HOUSES.find((h) => h.id === id)!;
 
 export type SportId = "cricket" | "badminton" | "table-tennis" | "pickleball";
-export type Sport = { id: SportId; name: string; format: string };
+/** `when`: start times from the organiser (WhatsApp, 17 Dec). */
+export type Sport = { id: SportId; name: string; format: string; when: string };
 export const SPORTS: Sport[] = [
-  { id: "cricket", name: "Cricket", format: "8 overs a side" },
-  { id: "badminton", name: "Badminton", format: "1 game to 21" },
-  { id: "table-tennis", name: "Table Tennis", format: "Best of 3 to 11" },
-  { id: "pickleball", name: "Pickleball", format: "Games to 11, finals to 15" },
+  { id: "cricket", name: "Cricket", format: "8 overs a side", when: "From 7:45 PM" },
+  { id: "badminton", name: "Badminton", format: "1 game to 21", when: "3:00 to 5:00 PM" },
+  { id: "table-tennis", name: "Table Tennis", format: "Best of 3 to 11", when: "From 5:15 PM" },
+  { id: "pickleball", name: "Pickleball", format: "Games to 11, finals to 15", when: "From 5:15 PM" },
 ];
 export const sportOf = (id: SportId) => SPORTS.find((s) => s.id === id)!;
 

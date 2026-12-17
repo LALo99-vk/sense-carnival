@@ -37,6 +37,7 @@ export function HomeView({ data, openEvent, openPoints }: ViewProps & { openPoin
           <div key={sport.id} className={`sc-sport sc-on-${sport.id}`}>
             <h2>{sport.name}</h2>
             <p>{sport.format}</p>
+            <p className="sc-when">{sport.when}</p>
             <ul>
               {eventsIn(sport.id).map((e) => {
                 const stage = eventStage(data, e.id);
@@ -123,6 +124,7 @@ export function FixturesView({ data, event, openEvent, openMatch }: ViewProps & 
               ))}
             </nav>
           )}
+          <p className="sc-when">{sportOf(meta.sport).name}: {sportOf(meta.sport).when}</p>
           <EventDraw key={event} data={data} event={event} openMatch={openMatch} />
           <Rules sport={meta.sport} />
         </>

@@ -83,6 +83,8 @@
 .sc-sport { padding: 28px 20px 18px; background: var(--sport); }
 .sc-sport h2 { font: 400 2.25rem / 1.05 "Anton", sans-serif; text-transform: uppercase; }
 .sc-sport > p { margin-top: 4px; font-size: 1rem; font-weight: 500; }
+.sc-sport > .sc-when { font-size: 1.125rem; font-weight: 700; }
+.sc-page .sc-when { margin-top: 18px; font-size: 1.0625rem; font-weight: 700; }
 .sc-sport ul { margin-top: 18px; }
 .sc-sport li { border-top: 1.5px solid rgb(19 20 59 / 0.28); }
 .sc .sc-sport li button { display: flex; width: 100%; min-height: 64px; padding: 10px 0; align-items: center; justify-content: space-between; gap: 12px; }
@@ -258,6 +260,7 @@
   .sc-sport { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 12px; padding: 16px 0 0; border-radius: 18px; overflow: hidden; }
   .sc .sc-sport h2 { padding-left: 18px; font-size: 1.625rem; }
   .sc .sc-sport > p { margin: 0; padding-right: 18px; font-size: 0.875rem; }
+  .sc .sc-sport > .sc-when { grid-column: 1 / -1; padding: 2px 18px 0; font-size: 1rem; }
   .sc .sc-sport ul { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 12px; border-top: 1px solid rgb(19 20 59 / 0.28); }
   .sc .sc-sport li { border: 0; }
   .sc .sc-sport li + li { border-left: 1px solid rgb(19 20 59 / 0.28); }
