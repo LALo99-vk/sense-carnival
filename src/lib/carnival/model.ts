@@ -23,7 +23,7 @@ export const houseOf = (id: HouseId) => HOUSES.find((h) => h.id === id)!;
 export type SportId = "cricket" | "badminton" | "table-tennis" | "pickleball";
 export type Sport = { id: SportId; name: string; format: string };
 export const SPORTS: Sport[] = [
-  { id: "cricket", name: "Cricket", format: "6 overs a side" },
+  { id: "cricket", name: "Cricket", format: "8 overs a side" },
   { id: "badminton", name: "Badminton", format: "1 game to 21" },
   { id: "table-tennis", name: "Table Tennis", format: "Best of 3 to 11" },
   { id: "pickleball", name: "Pickleball", format: "Games to 11, finals to 15" },
