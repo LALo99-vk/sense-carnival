@@ -1,6 +1,7 @@
 import type { SportId } from "./model";
 
-/** Wording from the organiser's handbook, "Sense Sports Carnival 2026: Rules". Add nothing that is not in it. */
+/** Wording from the organiser's handbook, "Sense Sports Carnival 2026: Rules". Add nothing that is not in it.
+ *  Cricket squad size is the organiser's later change (nominations sheet, 17 Dec): 7+1, not the handbook's 10 named / 8 play. */
 export type Rule = [title: string, text: string];
 
 export const GENERAL_RULES: Rule[] = [
@@ -16,7 +17,7 @@ const PAIRS: Rule = ["Pairs", "Men's doubles: two men. Women's doubles: two wome
 export const SPORT_RULES: Record<SportId, Rule[]> = {
   cricket: [
     ["Matches", "Four matches: two semi-finals, the third-place match and the final."],
-    ["Squad", "10 named; 8 play and 2 are substitutes. The captain confirms the playing 8 on CricHeroes with the match official before the toss."],
+    ["Squad", "Squad size is 7+1. The captain confirms the playing side on CricHeroes with the match official before the toss."],
     ["Overs & time", "6 overs a side. 60 minutes per match: each innings is capped at 25 minutes, with a 5-minute break."],
     ["Ball & scoring", "Played with a green Vicky ball and scored on CricHeroes."],
     ["Bowling", "Maximum 2 overs per bowler. Round-arm bowling only; no throwing. Two bouncers allowed per over."],
