@@ -65,7 +65,7 @@ export const norm = (s: string | undefined) =>
 /** The handbook calls the fourth house "Sun Strikers"; its crest and sheets say Super Kings. */
 export function findHouse(raw: string | undefined): HouseId | undefined {
   const s = norm(raw);
-  if (/super ?kings?|sun strikers?/.test(s)) return "kings";
+  if (/super ?kings?|sun strikers?|^kings?$/.test(s)) return "kings"; // "(Kings)" tag
   if (/wolves|\bmars\b/.test(s)) return "wolves";
   if (/diggers?/.test(s)) return "diggers";
   if (/savage|strikers?/.test(s)) return "strikers";
@@ -257,7 +257,12 @@ export function parseFixtures(title: string, grid: Grid, entries: Entry[] = []):
     if (!event || typed.every((t) => !t.house && !t.pair)) continue;
     last = event;
 
-    const sides = typed.map(({ house, pair }): Side => {
+    const sides = typed.map(({ house, pair: cell }): Side => {
+      // One cell per side, Bright style: "Diwaker Singh & Anup Prasanna (Wolves)". The bracket is the house.
+      const tag = cell?.match(/\s*\(([^)]*)\)\s*$/);
+      const tagged = tag ? findHouse(tag[1]) : undefined;
+      const pair = tagged ? cell!.slice(0, tag!.index).trim() || undefined : cell;
+      house ??= tagged && houseOf(tagged).name;
       const raw = pair ?? house ?? "";
       if (isBye(raw)) return { players: [], label: "Bye" };
       if (isSlot(raw)) return { players: [], label: cleanName(raw) || "To be decided", house: findHouse(house) };

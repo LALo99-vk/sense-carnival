@@ -14,6 +14,7 @@ describe("houses", () => {
     expect(["Super kings", "SUN STRIKERS", "Goal Diggers", "Sense Savage Strikers", "Wolves of Mars"].map(findHouse)).toEqual(
       ["kings", "kings", "diggers", "strikers", "wolves"],
     );
+    expect(["Wolves", "Diggers", "Strikers", "Kings"].map(findHouse)).toEqual(["wolves", "diggers", "strikers", "kings"]);
   });
 });
 
@@ -81,6 +82,17 @@ describe("doubles", () => {
     }, 0);
     expect(data.matches.filter((m) => m.size === 2).map((m) => m.sides[0].players[0])).toEqual(["A One", "X Nine"]);
   });
+  it("takes the event from the tab name when there is no Event column", () => {
+    const drop = (r: string[]) => r.filter((_, i) => FIXTURE_HEADER[i] !== "Event");
+    const tab = (no: number, a: string): Grid => [
+      ["Notes row"], drop(FIXTURE_HEADER),
+      drop(row(pair(String(no), "Semi-final", a, "BYE"))), drop(row(pair(String(no + 1), "Final", `Winner Match ${no}`, "TBD"))),
+    ];
+    const data = buildCarnival({ "Table Tennis Men's Doubles": tab(1, "A One & B Two"), "Table Tennis Women's Doubles": tab(3, "C Three & D Four"), "Table Tennis Mixed Doubles": tab(5, "E Five & F Six") }, 0);
+    expect(data.matches.filter((m) => m.size === 2).map((m) => [m.event, m.sides[0].players[0]])).toEqual([
+      ["table-tennis-men", "A One"], ["table-tennis-women", "C Three"], ["table-tennis-mixed", "E Five"],
+    ]);
+  });
   it("two pairs of one house in a final: a name settles it, the house takes both medals", () => {
     const final = (winner: string) => build("Badminton", [pair("1", "Final", "A One & B Two", "C Three & D Four", { "House 1": "Super Kings", "House 2": "Super Kings", Winner: winner })]);
     expect(podiumOf(final("Super Kings"), "badminton-men").gold).toBeUndefined();
@@ -124,4 +136,25 @@ it("the Winners tab overrules the draw, one medal at a time", () => {
 it("finds a player across sports", () => {
   const { matches } = buildCarnival(demoTabs(), 0);
   expect(new Set(searchMatches(matches, "arun pil").map((m) => m.event)).size).toBeGreaterThan(3);
+});
+
+describe("one cell per side", () => {
+  it('reads "Names (House)" with no House columns, and the Winner cell as picked', () => {
+    const header = ["Match No", "Round", "Pair 1", "Pair 2", "Score 1", "Score 2", "Court", "Time", "Winner", "Status"];
+    const r = (...v: string[]) => v;
+    const data = buildCarnival({
+      "Badminton Women's Doubles": [["Notes"], header,
+        r("1", "Semi-final", "Ashwini Kemshetty & Muskan (Kings)", "N P Pragashri & Mithali Shetty (Diggers)", "21", "15", "", "", "Ashwini Kemshetty & Muskan (Kings)"),
+        r("2", "Semi-final", "Rakshitha & Akshita Jaiswal (Strikers)", "Priyal Jain & Prachi Dash (Wolves)", "", "", "", "", "Priyal Jain & Prachi Dash (Wolves)"),
+        r("3", "Third place", "N P Pragashri & Mithali Shetty (Diggers)", "Rakshitha & Akshita Jaiswal (Strikers)", "", "", "", "", "Rakshitha & Akshita Jaiswal (Strikers)"),
+        r("4", "Final", "Ashwini Kemshetty & Muskan (Kings)", "Winner Match 2", "", "", "", "", ""),
+      ],
+    }, 0);
+    const m1 = data.matches.find((m) => m.no === 1)!;
+    expect(m1.sides.map((s) => [s.house, s.players])).toEqual([["kings", ["Ashwini Kemshetty", "Muskan"]], ["diggers", ["N P Pragashri", "Mithali Shetty"]]]);
+    expect(m1.winner).toBe(1);
+    expect(data.matches.find((m) => m.no === 2)!.winner).toBe(2);
+    expect(data.matches.find((m) => m.no === 4)!.sides[1].house).toBe("wolves");
+    expect(podiumOf(data, "badminton-women").bronze?.house).toBe("strikers");
+  });
 });
