@@ -15,7 +15,7 @@ const META = 28; // match number and court line
 const ROW = 35; // one side
 const G = 14; // between tiles
 const GAP = 32; // between rounds
-const CHAMP = 72;
+const CHAMP = 80;
 const rowCenter = (slot: number) => META + ROW * slot + ROW / 2;
 
 type Tree = { cols: Match[][]; feeders: Map<string, (Match | undefined)[]>; parent: Map<string, Match> };
@@ -189,7 +189,15 @@ export function Bracket({ matches, onOpen }: { matches: Match[]; onOpen: (m: Mat
         {final && (
           <div className={cn("sc-champ sc-move", champion && "is-won")} style={{ left: x(n), top: champTop, width: colW, height: CHAMP }}>
             {champion ? <Crest house={champion.house} size={40} named /> : <Trophy aria-hidden="true" />}
-            <span>{champion ? sideText(champion) : "Winner of the final"}</span>
+            {champion ? (
+              <span className="sc-champ-text">
+                <small>Champions</small>
+                <span>{sideText(champion)}</span>
+              </span>
+            ) : (
+              <span>Winner of the final</span>
+            )}
+            {champion && <Trophy className="sc-champ-cup" aria-hidden="true" />}
           </div>
         )}
       </div>
